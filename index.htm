@@ -5,868 +5,908 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>消旋纪 · RACEMIC ERA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-
 :root{
-  --bg:#03080d;
-  --panel:rgba(3,14,22,0.94);
-  --mirror:#00dfc4;
-  --mirror-dim:rgba(0,223,196,0.12);
-  --mirror-glow:rgba(0,223,196,0.35);
-  --warn:#f4a235;
-  --warn-dim:rgba(244,162,53,0.12);
-  --text:#a8c4d0;
-  --text-bright:#d4eaf2;
-  --text-dim:#4a6878;
-  --border:rgba(0,223,196,0.18);
-  --border-warm:rgba(244,162,53,0.22);
+  --bg:#020c12;
+  --card:rgba(4,16,24,0.96);
+  --teal:#00d4b8;
+  --teal-dim:rgba(0,212,184,0.1);
+  --teal-glow:rgba(0,212,184,0.3);
+  --amber:#e8a735;
+  --amber-dim:rgba(232,167,53,0.1);
+  --red:#e05555;
+  --text:#9bbdcc;
+  --text-hi:#d0e8f0;
+  --text-lo:#3d6070;
+  --border:rgba(0,212,184,0.15);
+  --border-hi:rgba(0,212,184,0.35);
 }
+html,body{background:var(--bg);color:var(--text);font-family:'Noto Serif SC',serif;min-height:100vh;overflow-x:hidden}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6}
 
-html,body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:'Noto Serif SC',serif;
-  min-height:100vh;
-  overflow-x:hidden;
-}
-
-canvas#bg{
-  position:fixed;top:0;left:0;
-  width:100%;height:100%;
-  z-index:0;pointer-events:none;
-}
-
-#app{
-  position:relative;z-index:1;
-  min-height:100vh;
-  display:flex;flex-direction:column;
-  align-items:center;
-  padding:48px 20px 80px;
-}
-
-/* ─── START SCREEN ─── */
-#start-screen{
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  min-height:88vh;text-align:center;
-}
-
-.s-pretitle{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.65em;letter-spacing:.4em;
-  color:var(--text-dim);margin-bottom:28px;
-  text-transform:uppercase;
-}
-
-.s-title{
-  font-family:'Cinzel Decorative',serif;
-  font-size:clamp(2.4em,7vw,4.2em);
-  color:var(--mirror);
-  text-shadow:0 0 40px var(--mirror-glow),0 0 80px rgba(0,223,196,.15);
-  letter-spacing:.06em;margin-bottom:10px;
-  animation:titlePulse 5s ease-in-out infinite;
-}
-
-.s-subtitle{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.75em;letter-spacing:.2em;
-  color:var(--text-dim);margin-bottom:52px;
-}
-
-.s-intro{
-  max-width:500px;font-size:.9em;
-  line-height:2;color:var(--text-dim);
-  font-weight:300;margin-bottom:52px;
-}
-
-.s-note{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.64em;letter-spacing:.12em;
-  color:rgba(0,223,196,.4);
-  margin-bottom:36px;
-}
-
-.glow-btn{
-  background:transparent;
-  border:1px solid var(--mirror);
-  color:var(--mirror);
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.78em;letter-spacing:.25em;
-  padding:16px 52px;
-  cursor:pointer;
-  transition:all .3s;
-  text-transform:uppercase;
-}
-.glow-btn:hover{
-  background:rgba(0,223,196,.07);
-  box-shadow:0 0 30px var(--mirror-glow),0 0 60px rgba(0,223,196,.1);
-}
-
-/* ─── GAME SCREEN ─── */
-#game-screen{display:none;flex-direction:column;align-items:center;width:100%;}
-
-.chapter-bar{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.64em;letter-spacing:.3em;
-  color:rgba(0,223,196,.55);
-  margin-bottom:20px;
-  text-transform:uppercase;
-  text-align:center;
-}
-
-.story-card{
-  max-width:740px;width:100%;
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:48px 52px;
-  backdrop-filter:blur(24px);
-  box-shadow:0 0 80px rgba(0,0,0,.7),0 0 30px rgba(0,223,196,.04);
-  transition:opacity .35s ease;
-}
-
-.story-card.fade{opacity:0;pointer-events:none}
-
-.scene-tag{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.62em;letter-spacing:.28em;
-  color:var(--mirror);opacity:.65;
-  margin-bottom:24px;
-  text-transform:uppercase;
-}
-
-.story-body{
-  font-size:.95em;line-height:2.05;
-  font-weight:300;
-}
-
-.story-body p{margin-bottom:1.1em}
-.story-body p:last-child{margin-bottom:0}
-
-.mirror-text{color:var(--mirror);font-weight:400}
-.warn-text{color:var(--warn)}
-.em-text{color:var(--text-bright);font-style:italic}
-
-/* Science panel */
-.sci-divider{
-  height:1px;
-  background:linear-gradient(90deg,transparent,rgba(0,223,196,.15),transparent);
-  margin:28px 0 20px;
-}
-
-.sci-toggle{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.63em;letter-spacing:.18em;
-  color:var(--text-dim);cursor:pointer;
-  user-select:none;display:flex;align-items:center;gap:8px;
-  text-transform:uppercase;transition:color .2s;
-}
-.sci-toggle:hover{color:var(--mirror)}
-.sci-arrow{
-  display:inline-block;font-size:.55em;
-  transition:transform .2s;
-}
-.sci-toggle.open .sci-arrow{transform:rotate(90deg)}
-
-.sci-body{
+/* ─── SPREAD BAR ─── */
+#spread-bar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(2,10,16,0.97);
+  border-bottom:1px solid rgba(0,212,184,0.2);
+  backdrop-filter:blur(20px);
   display:none;
-  margin-top:14px;
+  padding:0 28px;
+  height:62px;
+  align-items:center;
+  gap:20px;
+}
+.sb-badge{
   font-family:'IBM Plex Mono',monospace;
-  font-size:.7em;line-height:1.85;
-  color:#3a6070;
-  padding:16px 18px;
-  background:rgba(0,223,196,.025);
-  border-left:2px solid rgba(0,223,196,.18);
-}
-.sci-body.open{display:block}
-.sci-body .sci-key{color:rgba(0,223,196,.5)}
-
-/* Choices */
-.choices{
-  margin-top:36px;
-  display:flex;flex-direction:column;gap:11px;
-}
-
-.choice{
-  background:transparent;
-  border:1px solid rgba(0,223,196,.2);
-  color:var(--text);
-  font-family:'Noto Serif SC',serif;
-  font-size:.88em;
-  padding:15px 22px;
-  text-align:left;cursor:pointer;
-  transition:all .22s ease;
-  position:relative;overflow:hidden;
-  line-height:1.65;
-}
-.choice::after{
-  content:'';position:absolute;
-  left:0;top:0;height:100%;width:0;
-  background:rgba(0,223,196,.04);
-  transition:width .22s ease;
-}
-.choice:hover{
-  border-color:var(--mirror);
-  color:var(--text-bright);
-  box-shadow:0 0 18px rgba(0,223,196,.08);
-}
-.choice:hover::after{width:100%}
-
-.choice.risk{border-color:rgba(244,162,53,.22)}
-.choice.risk:hover{border-color:var(--warn);box-shadow:0 0 18px rgba(244,162,53,.08)}
-.choice.risk::after{background:rgba(244,162,53,.04)}
-.choice.risk .c-label{color:var(--warn)}
-
-.c-label{
-  display:block;
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.62em;letter-spacing:.1em;
-  color:var(--mirror);opacity:.7;
-  margin-bottom:5px;
+  font-size:.6em;letter-spacing:.2em;
+  color:var(--teal);opacity:.7;
+  white-space:nowrap;
   text-transform:uppercase;
+  flex-shrink:0;
+}
+.sb-track-wrap{flex:1;min-width:80px}
+.sb-track{
+  height:4px;background:rgba(0,212,184,0.08);
+  border-radius:2px;overflow:hidden;
+  position:relative;
+}
+.sb-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--teal),#00ff99);
+  border-radius:2px;
+  transition:width 1.8s cubic-bezier(.4,0,.2,1),background 1s ease;
+}
+.sb-numbers{
+  display:flex;align-items:center;gap:16px;
+  flex-shrink:0;
+}
+.sb-date{font-family:'IBM Plex Mono',monospace;font-size:.63em;color:var(--text-lo)}
+.sb-area{font-family:'IBM Plex Mono',monospace;font-size:.72em;color:var(--text-hi);font-weight:500}
+.sb-pct{font-family:'IBM Plex Mono',monospace;font-size:.63em;color:var(--text-lo)}
+.sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:background .8s ease}
+.sb-status-label{font-family:'IBM Plex Mono',monospace;font-size:.6em;letter-spacing:.08em;transition:color .8s ease;white-space:nowrap}
+.s-contained .sb-fill{background:linear-gradient(90deg,var(--teal),#00ff99)}
+.s-contained .sb-dot{background:var(--teal)}
+.s-contained .sb-status-label{color:var(--teal)}
+.s-expanding .sb-fill{background:linear-gradient(90deg,#e8d435,var(--amber))}
+.s-expanding .sb-dot{background:var(--amber)}
+.s-expanding .sb-status-label{color:var(--amber)}
+.s-critical .sb-fill{background:linear-gradient(90deg,var(--amber),#e07535)}
+.s-critical .sb-dot{background:#e07535}
+.s-critical .sb-status-label{color:#e07535}
+.s-crisis .sb-fill{background:linear-gradient(90deg,#e07535,var(--red))}
+.s-crisis .sb-dot{background:var(--red)}
+.s-crisis .sb-status-label{color:var(--red)}
+@media(max-width:600px){
+  .sb-pct,.sb-date{display:none}
+  #spread-bar{gap:12px;padding:0 14px}
 }
 
-/* Progress dots */
-.progress-dots{
-  display:flex;gap:8px;margin-bottom:24px;
-}
-.dot{
-  width:6px;height:6px;border-radius:50%;
-  background:rgba(0,223,196,.15);
-  transition:background .3s;
-}
-.dot.active{background:var(--mirror)}
-.dot.done{background:rgba(0,223,196,.4)}
+/* ─── APP ─── */
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 20px 80px;transition:padding-top .3s ease}
+#app.has-bar{padding-top:90px}
 
-/* ─── ENDING SCREEN ─── */
-#ending-screen{display:none;flex-direction:column;align-items:center;width:100%;}
+/* ─── START ─── */
+#start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:86vh;text-align:center;gap:0}
+.s-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.62em;letter-spacing:.45em;color:var(--text-lo);text-transform:uppercase;margin-bottom:32px}
+.s-title{font-family:'Cinzel',serif;font-size:clamp(2.8em,8vw,5em);color:var(--teal);letter-spacing:.08em;line-height:1;animation:titleBreath 6s ease-in-out infinite;text-shadow:0 0 60px var(--teal-glow)}
+.s-title-en{font-family:'Cinzel',serif;font-size:clamp(.8em,2vw,1.1em);letter-spacing:.35em;color:rgba(0,212,184,.3);margin-top:8px;margin-bottom:44px}
+.s-lede{max-width:480px;font-size:.92em;line-height:2.05;color:var(--text-lo);font-weight:300;margin-bottom:48px}
+.s-lede strong{color:var(--text);font-weight:400}
+.s-hint{font-family:'IBM Plex Mono',monospace;font-size:.6em;letter-spacing:.15em;color:rgba(0,212,184,.35);margin-bottom:32px}
+.start-btn{
+  background:transparent;border:1px solid rgba(0,212,184,.4);
+  color:var(--teal);font-family:'IBM Plex Mono',monospace;
+  font-size:.76em;letter-spacing:.28em;padding:17px 56px;
+  cursor:pointer;text-transform:uppercase;transition:all .3s;
+}
+.start-btn:hover{background:var(--teal-dim);box-shadow:0 0 40px var(--teal-glow);border-color:var(--teal)}
 
-.end-card{
-  max-width:740px;width:100%;
-  background:var(--panel);
+/* ─── GAME ─── */
+#game-screen{display:none;flex-direction:column;align-items:center;width:100%}
+.chap-label{font-family:'IBM Plex Mono',monospace;font-size:.6em;letter-spacing:.32em;color:rgba(0,212,184,.5);text-transform:uppercase;margin-bottom:18px;text-align:center}
+.step-row{display:flex;gap:7px;margin-bottom:22px}
+.step-dot{width:5px;height:5px;border-radius:50%;background:rgba(0,212,184,.12);transition:background .4s}
+.step-dot.done{background:rgba(0,212,184,.4)}
+.step-dot.now{background:var(--teal);box-shadow:0 0 8px var(--teal-glow)}
+
+.card{
+  max-width:760px;width:100%;
+  background:var(--card);
   border:1px solid var(--border);
-  padding:52px;
-  backdrop-filter:blur(24px);
-  box-shadow:0 0 80px rgba(0,0,0,.8);
+  padding:52px 56px;
+  box-shadow:0 0 100px rgba(0,0,0,.8),0 0 40px rgba(0,0,0,.5);
+  transition:opacity .32s ease,transform .32s ease;
+}
+.card.out{opacity:0;transform:translateY(8px)}
+.scene-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.6em;letter-spacing:.22em;color:var(--teal);opacity:.6;
+  margin-bottom:28px;text-transform:uppercase;
+}
+.prose{font-size:.95em;line-height:2.1;font-weight:300}
+.prose p{margin-bottom:1.15em}
+.prose p:last-child{margin-bottom:0}
+.hl{color:var(--teal);font-weight:400}
+.hw{color:var(--amber);font-weight:400}
+.hr{color:var(--red)}
+.hi{color:var(--text-hi);font-style:italic}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,184,.12),transparent);margin:26px 0 20px}
+.sci-toggle{
+  font-family:'IBM Plex Mono',monospace;font-size:.6em;letter-spacing:.18em;
+  color:var(--text-lo);cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:8px;text-transform:uppercase;transition:color .2s;
+}
+.sci-toggle:hover{color:rgba(0,212,184,.6)}
+.sci-toggle .arr{font-size:.5em;transition:transform .2s}
+.sci-toggle.open .arr{transform:rotate(90deg)}
+.sci-note{
+  display:none;margin-top:14px;
+  font-family:'IBM Plex Mono',monospace;font-size:.67em;line-height:1.85;
+  color:#2e5060;padding:14px 18px;
+  background:rgba(0,212,184,.02);border-left:2px solid rgba(0,212,184,.15);
+}
+.sci-note.open{display:block}
+.sci-k{color:rgba(0,212,184,.4)}
+
+.choices{margin-top:32px;display:flex;flex-direction:column;gap:10px}
+.choice{
+  background:transparent;border:1px solid rgba(0,212,184,.18);
+  color:var(--text);font-family:'Noto Serif SC',serif;font-size:.88em;
+  padding:16px 22px;text-align:left;cursor:pointer;transition:all .2s;
+  position:relative;overflow:hidden;line-height:1.7;
+}
+.choice::before{content:'';position:absolute;left:0;top:0;height:100%;width:0;background:rgba(0,212,184,.04);transition:width .22s}
+.choice:hover{border-color:var(--teal);color:var(--text-hi);box-shadow:0 0 20px rgba(0,212,184,.06)}
+.choice:hover::before{width:100%}
+.choice.risky{border-color:rgba(232,167,53,.22)}
+.choice.risky:hover{border-color:var(--amber);box-shadow:0 0 20px rgba(232,167,53,.07)}
+.choice.risky::before{background:rgba(232,167,53,.04)}
+.choice .c-tag{
+  display:block;font-family:'IBM Plex Mono',monospace;
+  font-size:.58em;letter-spacing:.14em;color:var(--teal);
+  opacity:.65;margin-bottom:6px;text-transform:uppercase;
+}
+.choice.risky .c-tag{color:var(--amber)}
+
+/* ─── ENDING ─── */
+#ending-screen{display:none;flex-direction:column;align-items:center;width:100%}
+.end-card{
+  max-width:760px;width:100%;background:var(--card);
+  border:1px solid var(--border);padding:56px;
+  box-shadow:0 0 100px rgba(0,0,0,.8);
   text-align:center;
   transition:opacity .35s ease;
 }
-.end-card.fade{opacity:0}
-
-.end-badge{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.64em;letter-spacing:.35em;
-  text-transform:uppercase;
-  margin-bottom:18px;
-  opacity:.7;
-}
-
-.end-title{
-  font-size:2em;font-weight:600;
-  line-height:1.3;margin-bottom:12px;
-}
-
-.end-en{
-  font-family:'Cinzel Decorative',serif;
-  font-size:.7em;letter-spacing:.15em;
-  opacity:.4;margin-bottom:32px;
-  display:block;
-}
-
-.end-divider{
-  height:1px;
-  margin:0 auto 28px;
-  width:120px;
-}
-
-.end-body{
-  font-size:.92em;line-height:2.1;
-  font-weight:300;
-  max-width:580px;margin:0 auto 40px;
-  text-align:left;
-}
+.end-card.out{opacity:0}
+.end-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.6em;letter-spacing:.35em;text-transform:uppercase;opacity:.65;margin-bottom:18px}
+.end-title{font-size:2em;font-weight:600;line-height:1.25;margin-bottom:8px}
+.end-sub{font-family:'Cinzel',serif;font-size:.72em;letter-spacing:.18em;opacity:.35;margin-bottom:36px;display:block}
+.end-rule{height:1px;width:100px;margin:0 auto 32px}
+.end-body{font-size:.92em;line-height:2.12;font-weight:300;max-width:600px;margin:0 auto 36px;text-align:left}
 .end-body p{margin-bottom:1em}
-
-/* Decision log */
-.dec-log{
-  text-align:left;
-  border:1px solid rgba(255,255,255,.06);
-  padding:24px 28px;
-  margin-bottom:32px;
-}
-
-.dec-title{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.62em;letter-spacing:.28em;
-  color:var(--text-dim);
-  text-transform:uppercase;
-  margin-bottom:16px;
-}
-
-.dec-item{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.67em;line-height:1.7;
-  color:var(--text-dim);
-  padding:5px 0;
-  border-bottom:1px solid rgba(255,255,255,.035);
-  display:flex;gap:14px;
-}
-.dec-item:last-child{border-bottom:none}
-.dec-ch{min-width:70px;opacity:.5}
-
+.dec-box{border:1px solid rgba(255,255,255,.05);padding:22px 28px;margin-bottom:32px;text-align:left}
+.dec-title{font-family:'IBM Plex Mono',monospace;font-size:.58em;letter-spacing:.28em;color:var(--text-lo);text-transform:uppercase;margin-bottom:14px}
+.dec-row{font-family:'IBM Plex Mono',monospace;font-size:.65em;line-height:1.65;color:var(--text-lo);display:flex;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.dec-row:last-child{border-bottom:none}
+.dec-ch{min-width:64px;opacity:.45;flex-shrink:0}
 .restart-btn{
-  background:transparent;
-  border:1px solid rgba(255,255,255,.12);
-  color:var(--text-dim);
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.72em;letter-spacing:.2em;
-  padding:13px 36px;cursor:pointer;
-  transition:all .25s;
-  text-transform:uppercase;
+  background:transparent;border:1px solid rgba(255,255,255,.1);
+  color:var(--text-lo);font-family:'IBM Plex Mono',monospace;
+  font-size:.68em;letter-spacing:.2em;padding:13px 36px;cursor:pointer;
+  transition:all .25s;text-transform:uppercase;
 }
-.restart-btn:hover{
-  border-color:rgba(0,223,196,.4);
-  color:var(--mirror);
-}
+.restart-btn:hover{border-color:rgba(0,212,184,.4);color:var(--teal)}
 
-/* Ending type colors */
-.end-good .end-title,.end-good .end-badge{color:#00dfc4}
-.end-good .end-divider{background:linear-gradient(90deg,transparent,#00dfc4,transparent)}
-.end-good{border-color:rgba(0,223,196,.3) !important;box-shadow:0 0 80px rgba(0,0,0,.8),0 0 40px rgba(0,223,196,.05) !important}
-
-.end-ok .end-title,.end-ok .end-badge{color:#5bc8e0}
-.end-ok .end-divider{background:linear-gradient(90deg,transparent,#5bc8e0,transparent)}
-
-.end-bitter .end-title,.end-bitter .end-badge{color:#9b7fcc}
-.end-bitter .end-divider{background:linear-gradient(90deg,transparent,#9b7fcc,transparent)}
-.end-bitter{border-color:rgba(155,127,204,.25) !important}
-
-.end-bad .end-title,.end-bad .end-badge{color:#f4a235}
-.end-bad .end-divider{background:linear-gradient(90deg,transparent,#f4a235,transparent)}
-.end-bad{border-color:rgba(244,162,53,.3) !important;box-shadow:0 0 80px rgba(0,0,0,.8),0 0 40px rgba(244,162,53,.04) !important}
+/* Ending type theming */
+.et-good .end-eyebrow,.et-good .end-title{color:#00d4b8}
+.et-good .end-rule{background:linear-gradient(90deg,transparent,#00d4b8,transparent)}
+.et-good{border-color:rgba(0,212,184,.3)!important}
+.et-ok .end-eyebrow,.et-ok .end-title{color:#5bc5dc}
+.et-ok .end-rule{background:linear-gradient(90deg,transparent,#5bc5dc,transparent)}
+.et-bittersweet .end-eyebrow,.et-bittersweet .end-title{color:#a07fcc}
+.et-bittersweet .end-rule{background:linear-gradient(90deg,transparent,#a07fcc,transparent)}
+.et-bittersweet{border-color:rgba(160,127,204,.25)!important}
+.et-bad .end-eyebrow,.et-bad .end-title{color:#e8a735}
+.et-bad .end-rule{background:linear-gradient(90deg,transparent,#e8a735,transparent)}
+.et-bad{border-color:rgba(232,167,53,.28)!important}
+.et-dark .end-eyebrow,.et-dark .end-title{color:#c06060}
+.et-dark .end-rule{background:linear-gradient(90deg,transparent,#c06060,transparent)}
+.et-dark{border-color:rgba(192,96,96,.28)!important}
+.et-alt .end-eyebrow,.et-alt .end-title{color:#4caacc}
+.et-alt .end-rule{background:linear-gradient(90deg,transparent,#4caacc,transparent)}
 
 /* Animations */
-@keyframes titlePulse{
-  0%,100%{text-shadow:0 0 40px var(--mirror-glow),0 0 80px rgba(0,223,196,.15)}
-  50%{text-shadow:0 0 60px var(--mirror-glow),0 0 120px rgba(0,223,196,.25)}
-}
-@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.fadein{animation:fadeIn .45s ease forwards}
+@keyframes titleBreath{0%,100%{text-shadow:0 0 60px var(--teal-glow),0 0 120px rgba(0,212,184,.1)}50%{text-shadow:0 0 80px var(--teal-glow),0 0 160px rgba(0,212,184,.2)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadeUp .42s ease forwards}
 
 /* Scrollbar */
-::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar{width:3px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(0,223,196,.2);border-radius:2px}
-
-/* Mobile */
-@media(max-width:600px){
-  .story-card,.end-card{padding:28px 22px}
-  .s-title{font-size:2em}
-}
+::-webkit-scrollbar-thumb{background:rgba(0,212,184,.2);border-radius:2px}
+@media(max-width:640px){.card,.end-card{padding:28px 20px}.s-title{font-size:2.4em}}
 </style>
 </head>
 <body>
-
 <canvas id="bg"></canvas>
 
+<!-- PERSISTENT SPREAD BAR (fixed top) -->
+<div id="spread-bar">
+  <span class="sb-badge">镜像蓝藻 · 扩散监测</span>
+  <div class="sb-track-wrap">
+    <div class="sb-track"><div class="sb-fill" id="sb-fill"></div></div>
+  </div>
+  <div class="sb-numbers">
+    <span class="sb-date" id="sb-date">--</span>
+    <span class="sb-area" id="sb-area">-- km²</span>
+    <span class="sb-pct" id="sb-pct">--%</span>
+    <div class="sb-dot" id="sb-dot"></div>
+    <span class="sb-status-label" id="sb-status">--</span>
+  </div>
+</div>
+
 <div id="app">
-  <!-- START -->
+
+  <!-- START SCREEN -->
   <div id="start-screen">
-    <p class="s-pretitle">硬科幻 · 解谜叙事游戏</p>
+    <p class="s-eyebrow">硬科幻 · 解谜叙事游戏</p>
     <h1 class="s-title">消旋纪</h1>
-    <p class="s-subtitle">RACEMIC ERA · 2031—2053</p>
-    <p class="s-intro">
-      你是肖薇，Chiraxis公司首席镜像生化工程师。<br>
-      你设计了第一株能够在火星存活的镜像蓝藻——<br>
-      你的孩子改造了一颗星球，然后悄悄回了家。<br><br>
-      现在南大洋正在改变。<br>
-      你的每一个选择都将决定两种生命的命运。
+    <p class="s-title-en">RACEMIC ERA</p>
+    <p class="s-lede">
+      你是<strong>肖薇</strong>，世界上第一株镜像蓝藻的设计者。<br>
+      你的作品花了六年在火星改造大气层，<br>
+      然后用十三年找到了一条回家的路。<br><br>
+      南大洋正在改变，没有人知道如何阻止它。<br>
+      你或许除外。
     </p>
-    <p class="s-note">· 含4种结局 · 分支叙事 · 基于真实科学文献 ·</p>
-    <button class="glow-btn" onclick="startGame()">开始游戏</button>
+    <p class="s-hint">· 17个节点 · 6种结局 · 含实时扩散监测 · 基于真实科学 ·</p>
+    <button class="start-btn" onclick="startGame()">开始游戏</button>
   </div>
 
-  <!-- GAME -->
+  <!-- GAME SCREEN -->
   <div id="game-screen">
-    <div class="chapter-bar" id="chapter-bar">序章</div>
-    <div class="progress-dots" id="progress-dots"></div>
-    <div class="story-card" id="story-card">
-      <div class="scene-tag" id="scene-tag"></div>
-      <div class="story-body" id="story-body"></div>
-      <div class="sci-divider"></div>
-      <div class="sci-toggle" id="sci-toggle" onclick="toggleSci()">
-        <span class="sci-arrow">▶</span>
-        <span>科学注记</span>
+    <div class="chap-label" id="chap-label">序章</div>
+    <div class="step-row" id="step-row"></div>
+    <div class="card" id="story-card">
+      <div class="scene-label" id="scene-label"></div>
+      <div class="prose" id="story-prose"></div>
+      <div class="divider"></div>
+      <div class="sci-toggle" id="sci-btn" onclick="toggleSci()">
+        <span class="arr">▶</span><span>科学注记</span>
       </div>
-      <div class="sci-body" id="sci-body"></div>
+      <div class="sci-note" id="sci-note"></div>
       <div class="choices" id="choices"></div>
     </div>
   </div>
 
-  <!-- ENDING -->
+  <!-- ENDING SCREEN -->
   <div id="ending-screen">
     <div class="end-card" id="end-card">
-      <div class="end-badge" id="end-badge">结局</div>
+      <div class="end-eyebrow" id="end-eyebrow">结局</div>
       <div class="end-title" id="end-title"></div>
-      <span class="end-en" id="end-en"></span>
-      <div class="end-divider" id="end-divider"></div>
+      <span class="end-sub" id="end-sub"></span>
+      <div class="end-rule" id="end-rule"></div>
       <div class="end-body" id="end-body"></div>
-      <div class="dec-log">
-        <div class="dec-title">· 决策记录 ·</div>
-        <div id="dec-list"></div>
+      <div class="dec-box">
+        <div class="dec-title">· 你的决策路径 ·</div>
+        <div id="dec-rows"></div>
       </div>
-      <button class="restart-btn" onclick="restartGame()">重新开始</button>
+      <button class="restart-btn" onclick="restartGame()">重新开始 · RESTART</button>
     </div>
   </div>
-</div>
+
+</div><!-- #app -->
 
 <script>
-/* ═══════════════════════════════════════════════
-   CANVAS BACKGROUND — molecular network
-═══════════════════════════════════════════════ */
-const canvas = document.getElementById('bg');
-const ctx = canvas.getContext('2d');
-let W, H, nodes=[], frame=0;
-
-function initCanvas(){
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-  nodes = [];
-  const count = Math.floor(W*H/14000);
-  for(let i=0;i<count;i++){
-    nodes.push({
-      x:Math.random()*W, y:Math.random()*H,
-      vx:(Math.random()-.5)*.28,
-      vy:(Math.random()-.5)*.28,
-      r:Math.random()*1.6+.4,
-      phase:Math.random()*Math.PI*2
-    });
+/* ═══════════════════════════════════
+   CANVAS BACKGROUND
+═══════════════════════════════════ */
+(function(){
+  var cv=document.getElementById('bg'),cx=cv.getContext('2d');
+  var W,H,pts=[],fr=0;
+  function init(){
+    W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
+    pts=[];var n=Math.floor(W*H/11000);
+    for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.4+.3,ph:Math.random()*Math.PI*2});
   }
-}
-
-function drawCanvas(){
-  frame++;
-  ctx.clearRect(0,0,W,H);
-  // connections
-  for(let i=0;i<nodes.length;i++){
-    for(let j=i+1;j<nodes.length;j++){
-      const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
-      const d=Math.sqrt(dx*dx+dy*dy);
-      if(d<140){
-        const a = (1-d/140)*.18;
-        ctx.strokeStyle=`rgba(0,223,196,${a})`;
-        ctx.lineWidth=.5;
-        ctx.beginPath();
-        ctx.moveTo(nodes[i].x,nodes[i].y);
-        ctx.lineTo(nodes[j].x,nodes[j].y);
-        ctx.stroke();
+  function draw(){
+    fr++;cx.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){
+      var a=pts[i];
+      for(var j=i+1;j<pts.length;j++){
+        var b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<130){cx.strokeStyle='rgba(0,212,184,'+((.16*(1-d/130))).toFixed(3)+')';cx.lineWidth=.5;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();}
       }
     }
+    pts.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      var pl=.5+.5*Math.sin(fr*.01+p.ph);
+      cx.beginPath();cx.arc(p.x,p.y,p.r*(1+pl*.35),0,Math.PI*2);
+      cx.fillStyle='rgba(0,212,184,'+((.2+pl*.3)).toFixed(3)+')';cx.fill();
+    });
+    requestAnimationFrame(draw);
   }
-  // dots
-  nodes.forEach((n,i)=>{
-    n.x+=n.vx; n.y+=n.vy;
-    if(n.x<0)n.x=W; if(n.x>W)n.x=0;
-    if(n.y<0)n.y=H; if(n.y>H)n.y=0;
-    const pulse = .5+.5*Math.sin(frame*.012+n.phase);
-    ctx.beginPath();
-    ctx.arc(n.x,n.y,n.r*(1+pulse*.4),0,Math.PI*2);
-    ctx.fillStyle=`rgba(0,223,196,${.25+pulse*.35})`;
-    ctx.fill();
-  });
-  requestAnimationFrame(drawCanvas);
-}
+  window.addEventListener('resize',init);init();draw();
+})();
 
-window.addEventListener('resize',initCanvas);
-initCanvas();
-drawCanvas();
+/* ═══════════════════════════════════
+   GAME DATA — NODES
+═══════════════════════════════════ */
+var NODES = {
 
-/* ═══════════════════════════════════════════════
-   GAME DATA
-═══════════════════════════════════════════════ */
-const NODES = {
-
-/* ── INTRO ─────────────────────────────────── */
 intro:{
-  chapter:'序章 · 2031年',
-  scene:'国际火星改造联合体 · 日内瓦审查厅',
-  text:`<p>掌声稀稀落落，却带着一种克制的兴奋。</p>
-<p>你刚完成了在IMC审查委员会的技术陈述。屏幕上还留着那张图：<span class="mirror-text">镜像蓝藻（Cyanobacterium inversus）</span>的扫描电子显微镜照片，像一颗颗蓝绿色的微型胶囊。</p>
-<p>委员会主席推了推眼镜，读出审查意见的最后一句：<span class="em-text">"返回污染风险评估：理论上不可能进入地球食物链，生物危害等级——零。"</span></p>
-<p>你在台上点了点头。</p>
-<p>这是你用了六年设计的方案。核心逻辑只有一句话：用<span class="mirror-text">手性壁垒</span>替代物理隔离。镜像蓝藻的所有分子——蛋白质、DNA、细胞壁——都是正常生命的镜像对映体。它们无法被任何地球捕食者消化，无法被任何地球病毒感染，也无法与地球生命发生基因交换。</p>
-<p>它们是完美的化学幽灵。你这样告诉委员会。</p>
-<p>你没有说的是：你也从未认真建模过"化学隔离但物理竞争"的场景。</p>`,
-  sci:`<span class="sci-key">[行星保护协议]</span> COSPAR（空间研究委员会）将火星改造生物分为Category IVb：要求对地球生命和潜在火星生命的交叉污染均有防护。镜像手性生物在理论上满足"化学正交"条件，但这一点从未在自然界尺度上得到验证。\n\n<span class="sci-key">[手性壁垒]</span> D-氨基酸蛋白质无法被胰蛋白酶、胰凝乳蛋白酶等L-手性蛋白酶水解；L-核糖无法进入正常糖代谢途径。手性壁垒是真实存在的代谢隔离，但不隔离对物理资源（光、磷、氮）的竞争。`,
-  choices:[
-    {text:'十三年后。2044年11月，深夜，林教授的消息到达。',next:'ch1_signal',label:'继续'}
-  ]
+  chapter:'序章 · 人物档案',
+  step:0,
+  scene:'档案记录 · 肖薇 · 2038年',
+  spread:{show:false},
+  text:`<p>如果要在履历上用一句话概括肖薇的工作，大概是这样：她是第一个造出镜像生命的人。</p>
+<p>生于1990年。博士论文研究氨基酸的手性选择机制——简单说，就是为什么地球上所有生命都用"左旋"氨基酸构建蛋白质，而不是它的镜像版本。她当时的导师林教授说，这个问题的答案可能比任何人预想的都要重要。</p>
+<p>地球上所有已知生命的分子都有一种叫做"手性"的属性——就像你的左手和右手，形状相同，但互为镜像，无法重合。氨基酸全是"左手"形态，DNA螺旋全是"右旋"方向。这不是巧合，而是大约40亿年前某个微小的随机事件留下的烙印，此后一直被整个生物圈继承下来。</p>
+<p>镜像生命恰好相反：右旋氨基酸，左螺旋DNA。两种生命在化学上彼此透明——它们的酶无法识别对方的分子，病毒无法感染对方，基因无法交流，代谢无法互用。就像两个人分别站在镜子两侧，能看见对方，却永远碰不到。</p>
+<p>2018年，肖薇加入了Chiraxis公司。接下来的六年，她把这种透明性变成了一张工程设计图。</p>`,
+  sci:`<span class="sci-k">[手性与生命]</span> 地球生命氨基酸的L-手性主导性来源仍有争议，候选理论包括：陨石上携带的手性过量（Pizzarello, 2006）、圆偏振紫外辐射导致的不对称光降解、弱相互作用的宇称不守恒效应。D-和L-氨基酸的物理化学性质几乎完全相同，差异仅体现在与其他手性分子的相互作用中。`,
+  choices:[{text:'2018年，她加入了火星改造项目。了解这一切是怎么开始的。',next:'mars_bg',label:'继续'}]
 },
 
-/* ── CH1 SIGNAL ─────────────────────────────────── */
+mars_bg:{
+  chapter:'序章 · 项目背景',
+  step:0,
+  scene:'消旋先锋计划 · 立项背景 · 2020年代',
+  spread:{show:false},
+  text:`<p>火星改造的想法本身不新鲜。气候模型一直很清楚：火星有足够的水冰，有足够的CO₂储存在极地，缺的是一种机制，把这些资源转化成可呼吸的大气层。自我复制的生命是最高效的机制——光合微生物每年能固定的碳、产生的氧气，远超任何工业过程。</p>
+<p>问题在于行星保护。</p>
+<p>国际行星保护委员会有一条核心规则：任何被送上火星的生物，都不能与可能存在的火星本土生命发生基因交换——因为如果我们用地球细菌改造火星，我们就永远失去了判断"火星是否曾有自己的生命"的能力。两者的DNA太像了，考古学家将无法分辨。委员会把这个要求称为"零遗传足迹"。</p>
+<p>镜像生命是一个优雅的解决方案。镜像生命的DNA与普通DNA互不相容——两者使用相反手性的核苷酸，无法碱基配对，无法复制对方的信息，无法发生任何形式的基因水平转移。就算火星有自己的生命，就算它也是碳基的，就算它也用DNA，只要它是右旋的（和地球生命一样），它就永远无法与镜像生命发生遗传交流。</p>
+<p>肖薇花了六年时间，从头构建了第一株完整的镜像蓝藻：<span class="hl">Cyanobacterium inversus</span>。它能进行光合作用，能固定氮，能在火星北极盆地的极端温度下存活。它的所有蛋白质都是右旋氨基酸构成的，它的DNA是左旋螺旋，它对任何已知的地球病毒和地球免疫系统都完全透明。</p>
+<p>从行星保护的角度，这是一个近乎完美的设计。唯一没有人认真建模的问题，是如果它回到地球会发生什么。</p>`,
+  sci:`<span class="sci-k">[行星保护分类]</span> COSPAR将火星改造生物列为Category IVb，需要同时防范对火星生命和地球生命的交叉污染。"化学正交"（chemical orthogonality）是一个真实的合成生物学概念，指两套生化系统在分子层面互不干扰，镜像生命是迄今最极端的实现形式。`,
+  choices:[{text:'2031年，项目获批。了解批准当天发生了什么。',next:'mars_approval',label:'继续'}]
+},
+
+mars_approval:{
+  chapter:'序章 · 批准之日',
+  step:0,
+  scene:'日内瓦 · IMC审查厅 · 2031年3月14日',
+  spread:{show:false},
+  text:`<p>投票结果是14比1。</p>
+<p>那个唯一的反对票来自一位海洋生态学家，她叫Marta Villalobos，来自智利。她的顾虑被完整地记录在附件第27页，后来成为许多法庭文件的引用来源：<span class="hi">"尚未对镜像生命的返回污染路径进行充分的定量建模。假设其无法进入任何地球食物链是一个正确但不完整的论断——它忽略了物理资源的竞争。"</span></p>
+<p>委员会主席在讲话中说："理论上，镜像生命体无法进入任何地球食物链。它的蛋白质地球生物无法消化，它的DNA无法与地球生命交换信息，就算它回到地球，也只是一种惰性污染物，危害等级为零。"</p>
+<p>这句话出现在了Chiraxis当年年报的封面上。</p>
+<p>掌声稀稀落落，带着一种克制的兴奋。肖薇坐在来宾席上，看着屏幕上那张<span class="hl">Cyanobacterium inversus</span>的扫描电子显微镜图像，想起了她把第一批培养皿放进火星环境模拟箱的那个下午。那时候她还不确定这东西会不会活。它活了。</p>
+<p>她没有说话，但她记住了第27页的那段话。她告诉自己，改天会认真看看"物理资源竞争"那个问题。</p>
+<p>后来她没有。</p>`,
+  sci:`<span class="sci-k">[遗留问题]</span> "化学隔离不等于生态无害"是本故事的核心科学张力。镜像生命对地球生命的捕食、感染、基因交流等生物学过程完全隔离，但对光、磷、氮等无机资源的物理竞争不受手性影响。这个区别在2031年的评估文件中确实被提及，但没有被量化建模。`,
+  choices:[{text:'十三年后，2044年秋，一条消息从地球到达。',next:'ch1_signal',label:'跳至2044年'}]
+},
+
 ch1_signal:{
-  chapter:'第一章 · 2044年11月',
-  scene:'海洋研究所 · 你的公寓 · 凌晨3:17',
-  text:`<p>消息只有五个字：<span class="em-text">"你的孩子回家了。"</span></p>
-<p>林教授是你的导师，现在掌管国家海洋研究所。她不发无意义的消息。</p>
-<p>你点开附件。南大洋浮标阵列的监测数据，覆盖南纬45°到60°之间的扇形区域。异常D-氨基酸浓度比本底高出<span class="warn-text">340倍</span>。荧光显微镜图片显示明确的细胞形态。同位素特征与你当年设计的菌株吻合度：<span class="warn-text">97.3%</span>。</p>
-<p>你坐在黑暗里，看着屏幕上那片淡蓝色的扩散云图，久久没有动。</p>
-<p>覆盖面积：约<span class="warn-text">2,800平方公里</span>，还在增长。</p>
-<p>你非常清楚接下来会发生什么。镜像蓝藻不会产生毒素，不会让海水变色。它们只会生长，产氧，然后死去，沉入海底。它们产出的生物量对所有海洋生物都<span class="warn-text">毫无营养价值</span>。</p>
-<p>现在，你需要做一个决定。</p>`,
-  sci:`<span class="sci-key">[返回污染路径]</span> 本故事采用的情景：飞船外壁散热板缝隙中滞留的干燥孢子薄膜在再入大气层时未被彻底灭活（散热板非灭菌区域），随海洋降水沉降。这一路径在真实风险评估中属于"低概率但后果不可逆"类别。\n\n<span class="sci-key">[非营养性竞争]</span> 镜像蓝藻与正常浮游植物竞争的资源（光、溶解无机磷、氮）均无手性，竞争完全对称。生态模型预测：若种群增殖速率相当，镜像蓝藻与正常蓝藻之间的竞争排除将在数十年时间尺度上显现。`,
+  chapter:'第一章 · 信号',
+  step:1,
+  scene:'火星北极基地 · 2044年11月3日 · 凌晨2:17',
+  spread:{show:true,date:'2044年11月',area:2800,pct:0.013,status:'contained'},
+  text:`<p>火星任务第13年。北极大气氧气浓度0.9%，超过预期目标。</p>
+<p>肖薇在北极实验舱里收到林教授的消息时，正在整理下周的气体取样数据。消息只有七个字：<span class="hi">"你的孩子回家了。"</span></p>
+<p>附件打开是南大洋海洋浮标阵列的实时监测数据。南纬47°到61°之间的一片扇形区域，溶解D-氨基酸浓度比正常本底值高出<span class="hw">340倍</span>。荧光显微镜图像：蓝绿色细胞，直径4-7微米，分裂模式符合蓝藻特征。基因组片段比对结果：与<span class="hl">Cyanobacterium inversus</span>原始菌株的同一性<span class="hw">97.3%</span>。</p>
+<p>扩散面积：约<span class="hw">2,800平方公里</span>，还在增长。</p>
+<p>肖薇把手机放在桌上，想了很久。然后她打开了返程货轮的航行记录。</p>
+<p>"开普勒十七号"于10月中旬从火星返回。标准检疫程序在轨道站完成——舱内大气采样，货物封存检查，全部正常。轨道检疫规程是为"内部污染"设计的，没有任何人系统地检查外壳。</p>
+<p>她找到了飞船的热辐射系统设计图。散热板分布在飞船背部，每块散热板的固定架之间有若干毫米级的缝隙，这些缝隙从来不在灭菌程序的覆盖范围内——飞船设计之初，没有人认为这里会积累有危险性的东西。</p>
+<p>在火星13年的运营中，吹过北极蓝藻菌毯的风，每次对接时都会把少量孢子带进散热板缝隙。孢子极其耐受：能扛住真空、宇宙射线、-80℃到+140℃的温度循环。飞船返回地球时，热盾保护了正面，背面散热板区域的温度从未超过孢子的灭活阈值。孢子随大气再入，随秋季的南极风和降雨飘落入海。</p>
+<p>这不是某人的错误，也不是某个设计缺陷。这是一百个合理假设叠加之后出现的漏洞。</p>`,
+  sci:`<span class="sci-k">[孢子的耐受性]</span> 许多蓝藻能形成休眠孢子，可承受极端温度和辐射，在干燥状态下存活数十年。火星上的紫外辐射强度是地球的数倍，能在火星表面存活的孢子对地球的再入热环境有极强的耐受潜力——这是真实的风险担忧，不是科幻假设。`,
+  choices:[{text:'肖薇开始计算这意味着什么。',next:'ch1_ecology',label:'继续'}]
+},
+
+ch1_ecology:{
+  chapter:'第一章 · 幻影产氧',
+  step:1,
+  scene:'飞船返程途中 · 数据舱 · 第3天',
+  spread:{show:true,date:'2044年11月',area:2800,pct:0.013,status:'contained'},
+  text:`<p>从火星到地球大约需要六个月。这六个月里，肖薇建了一个模型。</p>
+<p>镜像蓝藻进入南大洋，不会立刻引发可见的危机。它不产毒素，不让海水变色，也不立刻让鱼群死亡。它做的事只有一件：生长，然后死去。</p>
+<p>问题在于"死去"之后发生了什么。</p>
+<p>正常蓝藻死后，它的生物量进入食物链：浮游动物吃它，小鱼吃浮游动物，一直往上到企鹅和鲸鱼。这是南大洋食物网的底层逻辑，整个生态系统建立在这个基础上。</p>
+<p>镜像蓝藻死后，它的生物量沉入海底，什么都不发生。南极磷虾的消化酶是"左旋"的——它们只能分解"左旋"蛋白质。镜像蓝藻的蛋白质是"右旋"的，磷虾吃下去消化不了，就像用错误形状的钥匙去开一把锁，插进去，但转不动。磷虾会饿死，即便海里全是"食物"。</p>
+<p>更麻烦的是资源竞争。镜像蓝藻和正常蓝藻竞争的东西——阳光、磷、氮——都没有手性，竞争完全对称。如果镜像蓝藻增殖速率与普通蓝藻相当，它就会开始挤占普通蓝藻的生态位，把本来可以养活磷虾的初级生产力变成对食物链没有意义的"幻影产量"。</p>
+<p>模型的预测如下：</p>
+<p><span class="hw">第3年</span>：南大洋重灾区南极磷虾密度开始出现统计学显著下降。<br>
+<span class="hw">第7年</span>：磷虾种群进入崩溃阶段，依赖磷虾的企鹅繁殖率下降超过40%。<br>
+<span class="hw">第12年</span>：南大洋食物链全面收缩，蓝鲸等大型滤食性动物在核心区域基本消失。<br>
+<span class="hw">第20年</span>：若不加干预，南大洋初级生产力的约30%将转化为对食物链无意义的镜像生物量。</p>
+<p>大气氧气浓度不会下降。海水看起来还是蓝绿色的，像是活的。但那个活跃是一种幻觉。</p>`,
+  sci:`<span class="sci-k">[立体选择性酶学]</span> 胃蛋白酶、胰蛋白酶等消化蛋白酶的活性位点对底物有严格的立体选择性，只能水解L-氨基酸构成的肽键。D-氨基酸蛋白质在人体和动物消化系统中几乎不可降解，这已在营养学研究中得到验证。镜像生命的"营养无效性"是一个真实的代谢约束，不是推测。`,
+  choices:[{text:'飞机开始下降，太平洋在云层下面。她需要做一个决定。',next:'ch1_decision',label:'继续'}]
+},
+
+ch1_decision:{
+  chapter:'第一章 · 选择',
+  step:1,
+  scene:'降落前 · 太平洋上空 · 2044年11月',
+  spread:{show:true,date:'2044年11月',area:2800,pct:0.013,status:'contained'},
+  text:`<p>肖薇把窗帘拉开，看了很长时间的云。</p>
+<p>她有数据，有分析，有一个需要告诉所有人的事实。问题是什么时候说，以及怎么说。</p>
+<p>立刻上报意味着：数据还没有经过独立实验室的验证，基因组测序覆盖度不够高，代谢特征还没有排除非生物来源的可能性。如果她现在公开，会触发政治响应——渔业国家会恐慌，Chiraxis股价会崩，国际社会会吵闹——但这些吵闹不一定会带来有效的科学行动。如果数据里有错误，后果不堪设想。</p>
+<p>等待意味着：在实验室里用三周时间把数据做到无懈可击。但在这三周里，扩散面积会继续增长。三周后她可以拿出一份任何人都无法反驳的报告，但她面对的局面也会更复杂。</p>
+<p>林教授在等她的回电。</p>`,
+  sci:`<span class="sci-k">[科学紧急响应的伦理]</span> "确定性"与"及时性"之间的权衡是真实的科学政策困境。2020年COVID-19早期报告的争议、2024年镜像生命风险警告联署文章（Szostak et al., Science）的发表方式，都体现了这种张力——科学家面临着在数据不完整时是否该发声的根本性困境。`,
   choices:[
-    {text:'立即通知林教授，向IMC公开提交完整监测报告。科学透明度要求这样做——虽然它会立即引爆政治压力。',next:'ch2a_public',label:'选择A · 立即公开'},
-    {text:'先用三周时间在实验室秘密核实数据，确认无误再上报。更多数据意味着更可信的报告——但也意味着扩散面积会继续增大。',next:'ch2b_verify',label:'选择B · 先核实'}
+    {text:'立刻回电林教授，直接向IMC提交紧急通报。现有数据已经足够支持初步警报，每一天都是代价。',next:'ch2_report',label:'立即公开上报'},
+    {text:'先回到实验室做完整验证。三周，把数据做到任何人都无法质疑的程度，然后再开口。',next:'ch2_verify',label:'先核实，再上报'}
   ]
 },
 
-/* ── CH2A PUBLIC ─────────────────────────────────── */
-ch2a_public:{
-  chapter:'第二章 · 2044年12月',
-  scene:'IMC紧急应对工作组 · 第一次全体会议',
-  text:`<p>数据在48小时内成为全球头条。</p>
-<p>你坐在会议室的正中央，四面屏幕上滚动着各国政府的实时声明。渔业国家要求立即行动，海洋法公约委员会召开紧急会议，三个国家已经宣布禁止进口南大洋渔产。覆盖面积在你发布报告的五天内扩展到了<span class="warn-text">6.1万平方公里</span>。</p>
-<p>压力是真实的。</p>
-<p>Chiraxis的技术团队带来了一套方案：<span class="mirror-text">镜像噬菌体</span>。理论上，一种专门感染镜像蓝藻的噬菌体可以在生物学层面压制种群。你自己的实验室两年前就在研究这个方向，拥有现成的技术基础——只差最后的集成。</p>
-<p>但工作组的另一派成员——包括林教授——要求更多时间评估方案风险。<span class="em-text">"我们第一次犯错是因为建模不够，"</span>林教授说，<span class="em-text">"不要用同样的错误修复第一个错误。"</span></p>`,
-  sci:`<span class="sci-key">[镜像噬菌体的技术门槛]</span> 噬菌体尾部纤维蛋白（tail fiber）和受体结合蛋白（RBP）完全由L-氨基酸构成，无法识别由D-氨基酸构成的镜像细菌受体。要制造功能性镜像噬菌体，必须先建立完整的镜像翻译系统（镜像核糖体+镜像tRNA合成酶）。截至2024年，实验室已实现镜像RNA聚合酶和镜像连接酶，距完整翻译系统仍有重大技术鸿沟。`,
+ch2_report:{
+  chapter:'第二章 · 公开',
+  step:2,
+  scene:'IMC紧急通报 · 全球媒体 · 2044年12月',
+  spread:{show:true,date:'2044年12月',area:5600,pct:0.027,status:'contained'},
+  text:`<p>通报在发出24小时内成为全球头条。</p>
+<p>"镜像外星生命污染地球海洋"是大多数媒体选择的标题，尽管它几乎每个词都不准确。它不是外星的，不是入侵的，也不是真正意义上的"污染"——至少从化学安全的角度看，它完全无毒。但这些细节对新闻周期的影响约等于零。</p>
+<p>混乱在最初72小时里达到峰值：三个渔业大国宣布暂停进口南大洋水产，国际海洋法庭收到了五份紧急申诉，Chiraxis股价在两个交易日内下跌了64%。林教授在第四天打电话告诉肖薇，有两个外国政府已经派人到海洋研究所要求"独立核实数据"，措辞接近要挟。</p>
+<p>混乱里有一件好事：IMC在第六天宣布成立紧急应对工作组，比正常流程快了将近两个月。一些国家政府愿意在数据不完整的情况下提前行动，部分原因是公众压力。</p>
+<p>坏消息是：Chiraxis的公关团队在科学核查完成之前就发布了"危险性被显著高估"的声明，肖薇的报告和公司立场之间的矛盾在媒体上被放大，工作组内部的信任受到了早期损伤。</p>
+<p>扩散面积现在是<span class="hw">5,600平方公里</span>。比她飞回地球时大了一倍。</p>`,
+  sci:`<span class="sci-k">[早期预警的政治学]</span> 不完整数据下的公开声明是真实的科学政策困境——不确定性会被媒体放大，也会被利益相关方利用。2009年H1N1疫情、2020年COVID早期报告均出现了类似的"数据不完整但必须发声"的困境。`,
+  choices:[{text:'两个月后，工作组第一次全体会议召开。',next:'ch2_crisis',label:'前往会议'}]
+},
+
+ch2_verify:{
+  chapter:'第二章 · 核实',
+  step:2,
+  scene:'海洋研究所 · 实验室 · 2044年12月',
+  spread:{show:true,date:'2044年12月',area:11200,pct:0.053,status:'contained'},
+  text:`<p>三周。</p>
+<p>1,800个独立样本，全基因组测序，覆盖度超过200倍。代谢指纹图谱与2031年菌株库中的原始<span class="hl">C. inversus</span>菌株完全吻合。同位素分馏特征排除了非生物来源的D-氨基酸（工业合成的D-氨基酸同位素比例与生物合成的有显著差异）。两个独立实验室交叉验证，结论一致。</p>
+<p>数据是无懈可击的。任何人看到这份报告，都不会再质疑数据的真实性。</p>
+<p>肖薇在向林教授提交报告的那个深夜，打开了扩散模型，把三周前的数字更新了一遍。新的扩散面积：<span class="hw">11,200平方公里</span>。是她当初收到消息时的四倍。</p>
+<p>林教授看着数字沉默了一会儿，然后说：<span class="hi">"数据很好。现在上报。"</span></p>
+<p>报告发出，响应开始，速度比"立刻上报"路线慢了大约六周，但到位时更完整、更可信，政治摩擦小得多。IMC在收到报告后十八天就完成了工作组的组建。</p>`,
+  sci:`<span class="sci-k">[验证的代价]</span> "三周核实"期间，假设扩散速率不变（面积每周增长约40%，符合指数初期），11,200 km²是一个合理的数量级估算。核实期是一个真实的科学决策困境：更可信的数据vs.更多扩散的时间，没有标准答案。`,
+  choices:[{text:'六周后，工作组第一次全体会议召开。',next:'ch2_crisis',label:'前往会议'}]
+},
+
+ch2_crisis:{
+  chapter:'第二章 · 三条路',
+  step:2,
+  scene:'IMC紧急工作组 · 第一次全体会议 · 2045年2月',
+  spread:{show:true,date:'2045年2月',area:43000,pct:0.20,status:'expanding'},
+  text:`<p>会议室里的人比椅子多，每张椅子背后都站着一个助理。</p>
+<p>扩散面积现在是<span class="hw">43,000平方公里</span>——大约一个台湾的面积。南大洋核心区的南极磷虾密度监测出现了第一个统计学显著的下降信号。不大，但方向是确定的。</p>
+<p>三个团队带来了三个方向。</p>
+<p>Chiraxis和几个支持快速干预的国家力推<span class="hl">生物防治</span>：合成能专门感染镜像蓝藻的镜像噬菌体。噬菌体是自然界最高效的细菌杀手，如果能造出针对镜像蓝藻的版本，理论上可以从内部瓦解种群。技术门槛极高——镜像噬菌体的蛋白质必须由右旋氨基酸构成，但合成右旋蛋白质需要一套自然界中不存在的镜像核糖体——但Chiraxis愿意投入资源。</p>
+<p>林教授领导的科研联盟支持<span class="hl">物理干预</span>：利用激光的特定偏振态，选择性地损伤镜像蓝藻的光合色素。这条路的依据来自手性化学的一个基础事实：镜像分子与偏振光的相互作用方式和普通分子相反。不引入任何新的生物体，不存在失控风险，缺点是研发周期长。</p>
+<p>联合国环境规划署支持<span class="hl">国际条约</span>：建立多边围堵协议，通过营养盐管理（限制海洋磷输入）减缓镜像蓝藻的扩张，同时为技术研发争取时间和协调机制。这条路不直接解决问题，但能建立应对框架。</p>
+<p>肖薇坐在会议室中央，看着三组人，想起了审查报告第27页的那段话。</p>`,
+  sci:`<span class="sci-k">[噬菌体与镜像核糖体]</span> 镜像噬菌体的合成需要先建立完整的镜像翻译系统（镜像核糖体+镜像tRNA合成酶）。截至2024年，实验室已实现镜像RNA聚合酶和镜像连接酶（Taylor et al., 2016），但完整的功能性镜像核糖体尚未建成，是合成生物学最前沿的目标之一。`,
   choices:[
-    {text:'支持快速推进镜像噬菌体方案。政治窗口不会永远开着，现在不做就会被更糟的方案取代。',next:'ch3_phage_fast',label:'选择A · 支持噬菌体',risk:true},
-    {text:'支持林教授的立场。要求工作组暂缓行动，争取18个月科研窗口，在国际监督下评估所有风险。',next:'ch3_negotiate',label:'选择B · 争取时间'}
+    {text:'支持生物防治方案。镜像对付镜像，这是她自己领域的问题，应该用自己领域的方法解决。',next:'ch3_phage',label:'生物防治路线',risk:true},
+    {text:'支持林教授的物理干预方案。不引入新的生物体，不会有失控的镜像生态系统，她相信这条路。',next:'ch3_cd',label:'物理干预路线'},
+    {text:'支持国际条约框架。任何单一技术方案都可能失败，全球协调机制应该先于技术解决方案建立。',next:'ch3_treaty',label:'国际条约路线'}
   ]
 },
 
-/* ── CH2B VERIFY ─────────────────────────────────── */
-ch2b_verify:{
-  chapter:'第二章 · 2044年12月',
-  scene:'海洋研究所 · 实验室',
-  text:`<p>三周之后，数据被确认了。</p>
-<p>确认过程中，覆盖面积从2,800扩展到了<span class="warn-text">8,400平方公里</span>。你在向林教授提交报告的那个深夜做了很多计算，其中一行让你手抖了一下：按照现在的增殖速率，你再等三周，面积会翻三倍。</p>
-<p>但数据是可靠的。报告是严密的。你有信心了。</p>
-<p>现在你站在两个路口。</p>
-<p>一个方向，是你已经有了两年研究基础的<span class="mirror-text">镜像噬菌体方案</span>：用专门感染镜像蓝藻的镜像噬菌体从生物学层面消灭它们。这条路技术上可行，但未经过公众和监管机构的同步审查。</p>
-<p>另一个方向，是你最近几个月一直在脑子里转的一个物理学想法：<span class="mirror-text">圆二色性选择性光氧化</span>。还只是理论，但理论是干净的。</p>`,
-  sci:`<span class="sci-key">[秘密研究的伦理困境]</span> 在不受公众监督的情况下推进镜像噬菌体研究，在科学伦理上属于高风险行为。2024年Szostak等人联署于《科学》的文章明确指出：镜像细菌研究需要提前建立国际监管框架，核心原因是其潜在后果的不可逆性。\n\n<span class="sci-key">[圆二色性，CD]</span> 手性分子对左旋和右旋圆偏振光的吸收率不同（圆二色性，CD）。理论上，D-手性色素与L-手性色素在特定圆偏振波长下的光吸收截面存在差异，可以被用来设计选择性光氧化方案。这一原理也是科学界关于地球生命手性起源的候选理论之一（圆偏振紫外线假说）。`,
+ch3_phage:{
+  chapter:'第三章 · 镜像核糖体',
+  step:3,
+  scene:'Chiraxis生物安全实验室 · 2045年春—2046年秋',
+  spread:{show:true,date:'2045年夏',area:92000,pct:0.44,status:'expanding'},
+  text:`<p>核心挑战在第一周的技术评审上就摆清楚了。</p>
+<p>镜像噬菌体要能感染镜像蓝藻，它的尾部蛋白必须能识别并结合镜像蓝藻的外膜受体。镜像蓝藻的外膜受体是右旋蛋白质，所以噬菌体的尾部蛋白也必须是右旋的。但右旋蛋白质必须用右旋氨基酸合成，而合成右旋蛋白质需要一套右旋核糖体——一种在自然界中完全不存在的分子机器。</p>
+<p>换句话说：要造镜像噬菌体，先要造镜像细胞。</p>
+<p>肖薇把这件事拆成三个阶段：镜像氨基酰-tRNA合成酶（把右旋氨基酸连接到镜像tRNA上的酶）、镜像核糖体蛋白（核糖体的结构骨架）、最后把这些组件整合成能运转的镜像翻译系统。每个阶段都是独立的技术里程碑，也是独立的技术障碍。</p>
+<p>十四个月后，一个玻璃隔离箱里的红色指示灯开始稳定地闪烁。镜像核糖体原型正在运转，把右旋氨基酸一个一个连接成蛋白质链。这是人类有史以来第一套完整的镜像翻译系统。</p>
+<p>肖薇站在玻璃前看了很久，想起了十五年前在实验室造出第一株<span class="hl">C. inversus</span>时的感觉。那也是一个红色指示灯，也是一个玻璃箱，也是一种"我做了一件也许不应该做的事"的复杂感觉。</p>
+<p>初步合成的镜像噬菌体候选菌株，实验室培养皿里的裂解测试结果近乎完美。部署申请正在准备。申请上要有她的签字。</p>`,
+  sci:`<span class="sci-k">[镜像翻译系统的进展]</span> 这是真实的前沿科学目标。已实现：镜像T7 RNA聚合酶（Weidmann et al., 2021）、镜像连接酶（Attwater et al., 2018）、镜像氨基酸的合成。未实现：完整功能性镜像核糖体（由约50种蛋白质和3个rRNA分子组成，是迄今最复杂的合成生物学目标之一）。`,
+  choices:[{text:'就在部署申请等待签字时，陈远在组会上提出了一个问题。',next:'ch3_chen',label:'继续'}]
+},
+
+ch3_chen:{
+  chapter:'第三章 · 陈远的问题',
+  step:3,
+  scene:'周五组会 · Chiraxis实验室 · 2046年8月',
+  spread:{show:true,date:'2046年8月',area:310000,pct:1.48,status:'critical'},
+  text:`<p>陈远是肖薇的博士生，二十七岁，安静，从不在组会上讲废话。</p>
+<p>扩散面积现在是<span class="hr">310,000平方公里</span>——大约日本本州岛的面积。北大西洋的浮标阵列已经出现了第一批零星信号。磷虾密度在重灾区持续下降，企鹅繁殖成功率的第一批年度统计数据已经令人担忧。</p>
+<p>陈远在组会上打开了一张图，然后会议室里安静了很长时间。</p>
+<p>他花了三个月追踪南大洋样本中<span class="hl">C. inversus</span>的基因组变异。结果是：在南大洋存在的两年里，这个种群已经积累了14个统计学显著的突变位点，其中3个在外膜蛋白基因区域——恰好是镜像噬菌体尾部蛋白识别并结合的受体区域。</p>
+<p>他说：<span class="hi">"老师，突变和DNA的手性无关。紫外线损伤、碱基脱氨、复制错误，这些过程不区分左旋DNA还是右旋DNA。镜像蓝藻在进化。"</span></p>
+<p>逻辑往下走很简单：如果现在部署镜像噬菌体，三年之内镜像蓝藻就会进化出受体区域的逃逸突变，让噬菌体失去识别能力。然后南大洋里就有了两种共同进化的镜像生命体——镜像噬菌体不会消亡，它会进化出更宽泛的宿主范围来追赶宿主。镜像生态系统会越来越复杂，越来越难以逆转。</p>
+<p>部署申请还在等肖薇的签字。</p>`,
+  sci:`<span class="sci-k">[受体逃逸进化]</span> 噬菌体-细菌的共同进化军备竞赛是微生物生态学中研究最深入的现象之一。受体逃逸突变（receptor escape mutation）是细菌对噬菌体最快速的抗性机制，典型时间尺度数月至数年。镜像系统的突变率与正常系统相当，因为突变的物理化学机制与手性无关。水平基因转移在镜像与正常生命之间受手性阻断，但镜像系统内部的进化完全不受影响。`,
   choices:[
-    {text:'着手在实验室秘密构建镜像核糖体系统，为镜像噬菌体方案铺路。没有公众压力，你可以更快。',next:'ch3_phage_lab',label:'选择A · 构建噬菌体',risk:true},
-    {text:'直接转向圆偏振光物理方案，招募光学工程师团队从理论开始推导。更慢，更难，但你相信这条路是对的。',next:'ch4_cd',label:'选择B · 物理方案'}
+    {text:'政治窗口不会永远开着，现在不行动，南大洋等不起。陈远的风险是未来的问题，签字部署。',next:'end_mirror_age',label:'批准部署',risk:true},
+    {text:'陈远是对的。叫停整个方案。她需要从头开始，重新思考。',next:'ch3_cd_lab',label:'叫停，转向'}
   ]
 },
 
-/* ── CH3 PHAGE FAST ─────────────────────────────────── */
-ch3_phage_fast:{
-  chapter:'第三章 · 2045年3月',
-  scene:'IMC紧急部署委员会 · 表决前夕',
-  text:`<p>方案通过了三轮加速审查。</p>
-<p>镜像蓝藻的覆盖面积现在是<span class="warn-text">19万平方公里</span>，南极磷虾的种群密度监测数据开始出现第一个统计学显著的下降信号。政治上，已经没有任何缓冲的空间。</p>
-<p>你带领的镜像翻译系统团队在过去十四个月里完成了世界上第一套功能性镜像核糖体原型。玻璃盒子里的红色指示灯安静地闪烁，用D-氨基酸合成着蛋白质。</p>
-<p>镜像噬菌体候选菌株已经合成，实验室裂解实验显示出极强的特异性。</p>
-<p>但就在表决的前三天，你的博士生陈远在组会上说了一句话，让整个房间陷入了沉默：</p>
-<p><span class="em-text">"老师，镜像噬菌体……会进化吗？"</span></p>
-<p>会议室里很安静。你知道他在问什么。<span class="mirror-text">突变是物理化学过程，与手性无关。</span>D-DNA和L-DNA都会受到紫外线损伤、碱基脱氨、复制错误。镜像蓝藻在南大洋已经存在了将近一年，它的外膜蛋白基因组已经出现了若干变异。</p>
-<p>明天就是全球部署的表决日。</p>`,
-  sci:`<span class="sci-key">[镜像生物的进化能力]</span> 突变是DNA（无论L-或D-）的物理化学损伤过程，与分子手性无关。水平基因转移（HGT）在镜像生命与正常生命之间被手性壁垒完全阻断，但镜像生命内部的进化（垂直遗传+突变+自然选择）完全不受影响。这意味着镜像噬菌体-宿主系统一旦建立，将启动独立的共同进化轨迹，在数十年至数百年时间尺度上复杂化。`,
+ch3_cd:{
+  chapter:'第三章 · 光的手性',
+  step:3,
+  scene:'海洋研究所 · 光学实验室 · 2045年夏',
+  spread:{show:true,date:'2045年夏',area:92000,pct:0.44,status:'expanding'},
+  text:`<p>光学实验室在海洋研究所的地下室，安静，凉爽，几乎让人忘记外面的世界正在发生什么。</p>
+<p>这条路的物理依据来自一个基础事实：镜像分子与偏振光的相互作用方式和普通分子相反。把光想象成一条扭转的绳子。如果绳子按顺时针方向旋转，L-手性分子（地球生命的手性）和D-手性分子（镜像生命的手性）对它的吸收量不同——差值不大，但在强激光的持续照射下，这个差值会积累成可以测量的损伤。</p>
+<p>关键在于色素。</p>
+<p>镜像蓝藻的主要光合色素是镜像藻蓝素——一种由右旋氨基酸折叠成的蛋白质，负责捕获620纳米波长附近的光。正常蓝藻的藻蓝素也在这个波长附近有强吸收，但两者对同一偏振方向的光，响应符号相反。选择正确偏振方向的激光，照射这个波段，会优先损伤镜像藻蓝素的结构，干扰镜像蓝藻的光合作用——而对正常蓝藻的影响要小得多。</p>
+<p>林教授一开始听到这个想法时问了一句：<span class="hi">"你确定理论上行得通？"</span></p>
+<p><span class="hi">"理论上完全行得通，"</span>肖薇说，<span class="hi">"工程上非常困难，但最重要的一点是：光不会进化。"</span></p>
+<p>林教授同意了。团队组建工作开始。</p>`,
+  sci:`<span class="sci-k">[圆二色性，CD]</span> 圆二色性描述手性分子对左旋和右旋圆偏振光吸收的差异（ΔA = A_L − A_R）。D-手性和L-手性的相同色素在同一偏振方向下的ΔA符号相反。这一原理也是科学界关于地球生命手性起源的主流假说之一：早期地球受到来自中子星的圆偏振紫外辐射，优先破坏了D-氨基酸，使得L-氨基酸在化学汤中积累，最终被生命选择（Bailey et al., 1998, Science）。`,
+  choices:[{text:'研究开始推进。六个月后，第一批实验室结果到来。',next:'ch3_cd_lab',label:'继续'}]
+},
+
+ch3_cd_lab:{
+  chapter:'第三章 · 野外测试',
+  step:3,
+  scene:'南大洋隔离测试区 · 2046年春',
+  spread:{show:true,date:'2046年4月',area:235000,pct:1.12,status:'critical'},
+  text:`<p>初步理论用了三个月建立完整，工程设计用了六个月，外场验证在南大洋一个被浮标阵列隔离的封闭测试区进行。</p>
+<p>核心装置是搭载在低空无人机上的圆偏振激光发生器，可以在海面以下约30米的深度维持有效功率密度。测试区域和周围海域的镜像蓝藻密度进行实时对比监测，持续三个月。</p>
+<p>数据出来时，陈远在实验室里轻声说了一句：<span class="hi">"行了。"</span></p>
+<p>辐照区域内，镜像蓝藻增殖速率下降了<span class="hl">43%</span>。正常浮游植物密度：无统计学显著变化。对照区域：镜像蓝藻照常增殖。</p>
+<p>43%不是消灭，是抑制。镜像蓝藻在辐照区域内还活着，只是长得慢了。但这已经是第一个真正有效的技术手段。</p>
+<p>林教授看着数据报告，说了一句后来被引用了很多次的话：<span class="hi">"我们找到了一把锁，但还需要决定要把多大的门锁住。"</span></p>
+<p>问题是：要锁住整个南大洋，需要数千架无人机、长期的能源补给、跨国的政治协调，以及巨额的持续运营费用。要锁住关键区域，则只需要保护南极磷虾的核心繁殖带——但边缘区域的镜像蓝藻会继续扩张，时间久了，边缘就会成为新的中心。</p>`,
+  sci:`<span class="sci-k">[CD激光的穿透限制]</span> 海水对620nm附近可见光的吸收和散射限制了圆偏振激光的有效穿透深度，在开阔大洋中约为20-50米（取决于水体清洁度）。50米以下的镜像蓝藻不受影响，深海区域完全超出覆盖范围。这是物理方案的根本局限，而不是工程问题。`,
+  choices:[{text:'2047年初，战略决策会议召开。肖薇需要选择部署规模。',next:'ch3_cd_test',label:'前往决策会议'}]
+},
+
+ch3_cd_test:{
+  chapter:'第三章 · 规模之争',
+  step:3,
+  scene:'工作组战略评估会议 · 2047年2月',
+  spread:{show:true,date:'2047年2月',area:420000,pct:2.0,status:'critical'},
+  text:`<p>扩散面积：<span class="hr">420,000平方公里</span>。接近德国和法国的总和。</p>
+<p>南极磷虾密度在整个南大洋重灾区下降了<span class="hr">27%</span>，进入了多数生态模型划定的"临界区间"——再往下，种群需要数十年才能恢复，而不是数年。第一批企鹅繁殖失败的卫星图像已经在社交媒体上流传。</p>
+<p>圆偏振激光方案被证明是有效的。现在的问题是规模。</p>
+<p>工作组内部对三种方案争论了整整两天。</p>
+<p><span class="hl">全面部署</span>方案的支持者说：43%的抑制效率加上全面覆盖，可以在五年内把镜像蓝藻的净扩张速率压至零。代价是在南大洋和北大西洋部署约3,200架无人机，年运营成本相当于全球GDP的0.003%。政治上需要艰难的跨国协调。</p>
+<p><span class="hl">精准防控</span>方案的支持者说：把资源集中在南极磷虾的核心繁殖区，面积约80万平方公里，用较少的无人机保住食物链的底层支柱。边缘区域放弃控制——这是一个有意识地选择"可接受的损失"，以换取核心区域的确定性保护。</p>
+<p>还有第三种声音，来自少数几位生态学家：<span class="hl">转向共存</span>。停止把镜像蓝藻当作入侵者，开始把它当作地球生态系统的新成员。把资源投入研究它，理解它，适应它。这条路意味着接受某种程度的永久生态改变——但也许那比无休止的对抗代价更小。</p>`,
+  sci:`<span class="sci-k">[生态临界点]</span> 南极磷虾（Euphausia superba）是南大洋食物网的关键物种，在生态学上属于"基础物种"——它的密度变化会同步影响至少12种顶级捕食者。磷虾密度持续下降30%以上，通常被认为是食物网进入"重组"而非"恢复"阶段的临界信号（Murphy et al., 2013）。`,
   choices:[
-    {text:'批准全球部署。噬菌体进化是未来的问题，现在的问题是南大洋正在崩溃。用一种镜像污染控制另一种，总比什么都不做好。',next:'end_mirror_age',label:'选择A · 批准部署',risk:true},
-    {text:'在最后关头要求追加一项进化风险评估，请求推迟表决60天。你知道这个决定会让你成为所有人的敌人。',next:'ch3_yuanwen',label:'选择B · 要求暂缓'}
+    {text:'支持全面部署。代价是巨大的，但不全力以赴，这件事没有结局。',next:'ch5_deep',label:'全面部署方案'},
+    {text:'支持精准防控。保住磷虾，保住食物链的根。其余交给时间。',next:'end_balance',label:'精准防控方案'},
+    {text:'支持转向共存研究。与其无休止地对抗，不如去理解它。',next:'end_coexist',label:'转向共存方案'}
   ]
 },
 
-/* ── CH3 NEGOTIATE ─────────────────────────────────── */
-ch3_negotiate:{
-  chapter:'第三章 · 2045年1月',
-  scene:'联合国环境规划署 · 临时听证会',
-  text:`<p>直播镜头对准了你。</p>
-<p>你的陈述很简单：给科学18个月。在这段时间内，用一套精准的圆偏振紫外激光阵列在重点区域形成种群增殖抑制，同时研究长期方案。代价是允许边缘区域继续扩散，但避免了引入第二种无法召回的镜像生命体。</p>
-<p>十五天之后，谈判的结果到来了。</p>`,
-  sci:`<span class="sci-key">[圆偏振紫外线与手性选择]</span> 这一方案有真实物理依据：圆偏振紫外光与手性分子的相互作用强度取决于分子的旋光性，D-和L-异构体对同一圆偏振方向的吸收截面不同。已有实验室规模的验证。大气层尺度的应用是科幻延伸，但物理原理可信。`,
+ch3_treaty:{
+  chapter:'第三章 · 海牙之路',
+  step:3,
+  scene:'联合国环境规划署 · 2045年夏—秋',
+  spread:{show:true,date:'2045年夏',area:92000,pct:0.44,status:'expanding'},
+  text:`<p>国际条约的路线需要肖薇做一件她不擅长的事：政治。</p>
+<p>她在日内瓦、纽约、海牙之间飞来飞去，出席听证会，接受媒体采访，在外交晚宴上向她完全不了解的政府官员解释什么叫"手性"，什么叫"幻影产氧"，什么叫"南极磷虾密度下降的长期后果"。</p>
+<p>她的核心论点只有一个，而且很简单：<span class="hi">"镜像蓝藻不认识国界。任何国家单独行动都无法解决一个全球性问题，而如果没有人协调，它就不会是任何人的优先议题，直到它成为每个人的灾难。"</span></p>
+<p>谈判围绕三个核心分歧展开。第一：技术研发费用由谁承担？渔业国家说Chiraxis理应负全责，Chiraxis的律师说程序上合法，商业风险不等同于法律责任。第二：各国的南大洋监控数据是否强制实时共享？几个在南大洋有渔业利益的国家担心数据共享会影响捕鱼配额谈判。第三：条约是否包含具体的技术部署时间表，还是只是一个框架性声明？</p>
+<p>六个月的谈判，没有一次会议在预定时间内结束。扩散面积在谈判期间从92,000增长到175,000平方公里。每次开会，会议室的屏幕上都挂着实时更新的监测数据。那条缓慢攀升的曲线，是唯一真正有说服力的论点。</p>`,
+  sci:`<span class="sci-k">[国际环境治理的历史]</span> 类似的全球协调先例：1987年《蒙特利尔议定书》（臭氧层保护，被认为是最成功的国际环境协议）、1997年《京都议定书》（气候变化，有限成功）、2003年《卡塔赫纳生物安全议定书》（转基因生物越境转移）。成功的条约往往具备：清晰的因果链、可量化的损害指标、利益共享的机制。镜像蓝藻问题在前两点上条件较好。`,
+  choices:[{text:'2046年1月，条约草案进入最终投票。',next:'ch3_treaty_vote',label:'前往投票'}]
+},
+
+ch3_treaty_vote:{
+  chapter:'第三章 · 表决',
+  step:3,
+  scene:'国际海洋法庭紧急特别会议 · 海牙 · 2046年1月',
+  spread:{show:true,date:'2046年1月',area:175000,pct:0.83,status:'critical'},
+  text:`<p>扩散面积：<span class="hr">175,000平方公里</span>。</p>
+<p>投票在上午十点开始。肖薇在旁听席上，手里拿着一杯放凉了的咖啡。</p>
+<p>条约草案的核心内容：建立国际镜像生物监控网络（强制数据共享），Chiraxis设立专项技术研发基金（50亿美元，分十年出资），各成员国承诺在本国南大洋领海和公海代管区部署激光无人机巡逻协议，并接受独立核查。</p>
+<p>支持方认为这是目前唯一可行的框架。反对方（三个国家，均与Chiraxis有重大投资关联）认为条约的责任认定程序存在问题，技术条款缺乏弹性。</p>
+<p>计票员开始唱票。支持：24。反对：7。弃权：4。</p>
+<p>条约通过所需的简单多数是21票。</p>`,
+  sci:`<span class="sci-k">[国际法的约束力]</span> 国际环境条约的实际效力取决于签署国的国内立法转化、执行机制的强度以及争端解决程序。仅有框架性承诺的条约（"软法"）历史上执行率较低；附有明确罚则和独立核查机制的条约（"硬法"）效力显著更好。`,
   choices:[
-    {text:'谈判成功。在林教授和几个关键国家的支持下，工作组批准了18个月科研窗口。',next:'ch4_cd',label:'谈判成功 → 转入物理方案'},
-    {text:'谈判在第15天破裂。渔业联盟国家联合退出协议，迫使你回到噬菌体路线。',next:'ch3_phage_fast',label:'谈判破裂 → 被迫转回'}
+    {text:'条约通过。24比7，超过法定多数。国际镜像生物应对机制正式建立。',next:'end_treaty',label:'条约通过'},
+    {text:'条约以22比9通过，但三个关键渔业国家拒绝签署，条约执行机制实际上陷入僵局。肖薇决定转向独立技术路线。',next:'ch3_cd',label:'条约受阻，技术路线'}
   ]
 },
 
-/* ── CH3 PHAGE LAB ─────────────────────────────────── */
-ch3_phage_lab:{
-  chapter:'第三章 · 2045年2月',
-  scene:'Chiraxis实验室 · 镜像翻译系统项目',
-  text:`<p>二十二个月。</p>
-<p>你的体重轻了八公斤。世界上第一套功能完整的<span class="mirror-text">镜像翻译系统</span>在玻璃盒子里安静运转，红色指示灯一闪一闪。镜像核糖体正在用D-氨基酸合成镜像噬菌体的衣壳蛋白。</p>
-<p>实验室的裂解实验结果完美：镜像噬菌体对镜像蓝藻的特异性感染效率是99.6%，对任何正常生命体的影响为零。</p>
-<p>部署申请已经草拟好了，等你签字。</p>
-<p>就在这时，组会上，你的博士生陈远打开了一张图表。他花了三个月追踪镜像蓝藻的外膜蛋白基因序列变异，结论放在屏幕中央：种群中已出现<span class="warn-text">14个统计显著的突变位点</span>，其中3个位于噬菌体识别的受体区域。</p>
-<p><span class="em-text">"老师，"</span>他说，<span class="em-text">"如果我们现在部署，三年内镜像蓝藻会进化出噬菌体抗性。然后我们就有了两种在南大洋共同进化的镜像生物。"</span></p>
-<p>你面前是部署申请。申请上有你的名字。</p>`,
-  sci:`<span class="sci-key">[受体结合蛋白的进化脆弱性]</span> 噬菌体识别宿主依赖尾部纤维蛋白与受体蛋白的精确结合。受体区域的氨基酸替换（即使是单个位点）可以完全消除噬菌体结合能力。在噬菌体-细菌军备竞赛中，受体逃逸是已知速度最快的抗性进化途径之一，典型时间尺度为数月至数年。镜像系统的进化速率与正常系统相当，因为突变的物理化学机制与手性无关。`,
+ch5_deep:{
+  chapter:'第五章 · 深渊',
+  step:4,
+  scene:'南大西洋中脊 · 深海科考船"新星"号 · 2053年',
+  spread:{show:true,date:'2053年',area:1100000,pct:5.24,status:'crisis'},
+  text:`<p>九年过去了。</p>
+<p>圆偏振激光无人机阵列在南大洋核心区维持了一种脆弱的动态平衡。镜像蓝藻的净扩张速率在2049年到2051年间曾出现两年的净减少，然后在北大西洋东北角建立了第二个扩散核心，整体面积重新攀升。南极磷虾种群在最低点停止了下滑——距谷底值恢复了约18%，但无人相信会完全回到2044年前的水平。</p>
+<p>这是一场消耗战。没有胜利，也没有真正的失败，只有持续的投入和持续的管理。</p>
+<p>然后"新星"号发来了采样报告。</p>
+<p>深海科考队在南大西洋中脊的热液喷口附近进行例行采样，发现了异常的D-氨基酸信号。位置：水下<span class="hr">2,400米</span>，热液羽流边缘，水温<span class="hr">148摄氏度</span>。完整基因组测序结果：这是一株<span class="hl">C. inversus</span>的后代，在进化中完全丢失了光合基因，改以热液中的硫化氢作为能量来源——一种镜像化能自养菌。它不需要阳光，在地球上最高温的生存环境之一里，安静地代谢，安静地分裂。</p>
+<p>肖薇收到分析报告时正在开车。她把车停在路边，看着报告看了很久。</p>
+<p>深渊是没有阳光的。圆偏振激光无法覆盖到那里。没有任何已知的生物控制手段能在那种温度和压力下运作。</p>
+<p>镜像生命找到了地球上人类永远无法触及的地方。从那一刻起，它就是地球的一部分了。</p>`,
+  sci:`<span class="sci-k">[深海化能自养]</span> 热液喷口生态系统以化学氧化还原反应（H₂S, CH₄, H₂的氧化）为能量来源，完全独立于太阳能。已知的超嗜热菌可在121°C下生长（Strain 121, Kashefi & Lovley, 2003）。失去光合能力的进化情景在黑暗环境中有充分的选择压力支持——光合系统是高昂的代谢负担，在无光处会被选择压力淘汰。深海热液带覆盖全球洋脊系统，总长超过65,000公里，超出任何表层干预手段的覆盖范围。`,
   choices:[
-    {text:'数据存在不确定性，疑虑尚未确定。提交申请，部署镜像噬菌体。现在不行动，南大洋等不起。',next:'end_mirror_age',label:'选择A · 提交申请',risk:true},
-    {text:'叫停。陈远是对的。回到零点，重新思考。',next:'ch3_yuanwen',label:'选择B · 叫停方案'}
-  ]
-},
-
-/* ── CH3 YUANWEN ─────────────────────────────────── */
-ch3_yuanwen:{
-  chapter:'第三章 · 2045年',
-  scene:'实验室走廊 · 深夜',
-  text:`<p>你在走廊里站了很久，直到最后一盏楼道灯自动熄灭。</p>
-<p>你亲手建起的镜像核糖体系统在橱窗里的红色指示灯下安静地闪烁。它是人类历史上最精密的工程成就之一。它也是你决定封存的东西。</p>
-<p>陈远的逻辑是无懈可击的：镜像噬菌体不会进化出对正常生命的感染能力——手性壁垒足够厚——但它会进化出更强的感染力、更广的宿主谱、更复杂的逃逸机制。你用一种镜像入侵解决另一种，地球就会永久拥有一个正在复杂化的镜像生态系统。</p>
-<p>你已经向工作组提交了一份三页纸的备忘录，标题是：<span class="em-text">《为什么我们不能用镜像生物对抗镜像生物》</span>。</p>
-<p>现在你需要找到另一条路。</p>
-<p>你脑子里一直有一个念头，是从手性化学的最基础处生长出来的念头——</p>
-<p><span class="mirror-text">光是非手性的。除非你主动调制它。</span></p>`,
-  sci:`<span class="sci-key">[圆偏振光与手性起源]</span> Bailey et al. (1998, Science)在星际分子云中观测到圆偏振红外辐射；Modica et al. (2014)在实验室模拟圆偏振紫外照射下验证了手性过量的产生。地球生命选择L-氨基酸的原因之一，可能正是早期地球受到的不均匀圆偏振紫外辐射。这一原理在故事中被反向应用：用圆偏振光的手性选择性来破坏镜像色素分子。`,
-  choices:[
-    {text:'开始研究圆偏振光方案——用光的手性摧毁镜像生命的手性。',next:'ch4_cd',label:'继续 → 第四章'}
-  ]
-},
-
-/* ── CH4 CD ─────────────────────────────────── */
-ch4_cd:{
-  chapter:'第四章 · 2046—2047年',
-  scene:'海洋研究所 · 光学实验室',
-  text:`<p>你在光学实验室里埋头了一年半。</p>
-<p>推导的核心逻辑只有一段话：镜像藻蓝素（mirror-phycocyanin）在620nm处的强吸收峰与正常L-藻蓝素位于同一波长，但两者的<span class="mirror-text">圆二色性（CD）响应符号相反</span>。如果用特定旋向的强圆偏振激光持续辐照这个波段，D-手性藻蓝素分子的光氧化损伤速率会显著高于L-手性分子。</p>
-<p>更关键的是：<span class="mirror-text">光不会自我复制，不会进化，可以关闭。</span></p>
-<p>你招募了三位光学工程师、两位海洋物理学家和陈远。六个月的计算机模型，然后是小规模外场验证——在南大洋隔离海域的激光无人机阵列测试。</p>
-<p>数据显示：在重点辐照区域，镜像蓝藻的增殖速率<span class="mirror-text">下降了43%</span>。不是消灭，而是抑制。</p>
-<p>现在你要决定如何部署这个方案。</p>`,
-  sci:`<span class="sci-key">[CD光氧化机制]</span> 圆二色性（Circular Dichroism）描述手性分子对左旋和右旋圆偏振光吸收的差异（ΔA = A_L - A_R）。吸收截面更大意味着光子能量吸收更多，在高强度激光下可导致光氧化损伤（活性氧中间体破坏色素分子）。D-和L-手性色素在同一圆偏振方向下的ΔA符号相反，理论上允许手性选择性的光损伤。实际效率取决于功率密度、波长精度和海水吸收系数，需要工程优化。\n\n<span class="sci-key">[局限性]</span> 圆偏振激光的穿透深度受海水散射限制，在50米以下效率显著衰减。深海区域完全不受影响。`,
-  choices:[
-    {text:'大规模全面部署。覆盖南大洋和北大西洋全部重灾区，总覆盖面积目标400万平方公里。成本巨大，政治上充满争议，但这是唯一有可能真正遏制扩散的方案。',next:'ch5_abyss',label:'选择A · 全面部署'},
-    {text:'有限区域精准防控。聚焦南极磷虾核心繁殖区约80万平方公里，配合营养盐管理，维持关键生态区的脆弱平衡。放弃对边缘区域的控制。',next:'end_balance',label:'选择B · 有限防控'},
-    {text:'放弃消灭目标。正式建议工作组将策略从"消灭"切换为"监测+共存研究"。承认这是地球生物圈的永久改变，把资源投入理解它，而不是对抗它。',next:'end_coexist',label:'选择C · 转向共存'}
-  ]
-},
-
-/* ── CH5 ABYSS ─────────────────────────────────── */
-ch5_abyss:{
-  chapter:'第五章 · 2053年',
-  scene:'南大西洋中脊 · 深海科考船',
-  text:`<p>七年过去了。</p>
-<p>你已经五十三岁。激光无人机阵列覆盖了预定区域的绝大部分，南大洋核心区的镜像蓝藻种群维持在一个脆弱的低水平动态平衡。磷虾种群密度从最低点回升了约一半。</p>
-<p>这还不是胜利，但已经是稳定。</p>
-<p>然后，这份报告到达了你的船舱：</p>
-<p>深海科考队在南大西洋中脊热液喷口附近采样，异常D-氨基酸信号。浓度异常区域在水下<span class="warn-text">2,400米</span>，水温<span class="warn-text">148℃</span>。</p>
-<p>分析结果显示：这是镜像蓝藻的后代，一株在进化中丢失了光合能力的<span class="warn-text">镜像化能自养菌</span>，正在用热液中的硫化氢作为能量来源。</p>
-<p>它不需要阳光。在2,400米深处，激光无人机是没有意义的。</p>
-<p>你把报告放在桌上，看了很久，想起了2031年委员会那一排鼓掌的手。</p>
-<p>现在你需要做最后一个决定。</p>`,
-  sci:`<span class="sci-key">[深海化能自养]</span> 化能自养微生物以化学氧化还原反应（如H₂S氧化）为能量来源，完全不依赖光合作用。热液喷口生态系统是地球上唯一完全独立于太阳能的初级生产系统，也是寻找地外生命的重点区域。镜像化能自养菌在这里的进化是完全合理的情景：深海热液环境提供稳定的化学能源，选择压力会驱动对光合能力的放弃（光合系统在无光环境下是高昂的代谢负担）。\n\n<span class="sci-key">[不可达性]</span> 强圆偏振激光在水中的穿透深度受限于水对紫外-可见光的吸收，在数百米以下实际上无法应用。深海热液区的镜像生命在物理上超出了现有光学方案的作用范围。`,
-  choices:[
-    {text:'组建深海镜像生命专项研究组。这是地球历史上第一次有两种完全独立的生化系统共存。我们不知道深渊里还有什么，但我们需要去了解它。',next:'end_protocol',label:'选择A · 追踪研究'},
-    {text:'向工作组正式提交报告：圆偏振光方案无法覆盖深海，消灭目标不现实。宣布转入长期管理协议，将此作为人类文明的新常态。',next:'end_balance',label:'选择B · 宣告管理'}
+    {text:'向工作组建议：组建深海镜像生命专项研究项目。我们无法消灭它，但我们可以去了解它。',next:'end_protocol',label:'建立研究项目'},
+    {text:'向工作组提交最终报告：深海区域已超出所有已知技术手段的覆盖范围。宣告进入长期管理阶段，放弃消灭目标。',next:'end_abyss',label:'宣告进入管理阶段'}
   ]
 }
 
 }; // end NODES
 
-/* ═══════════════════════════════════════════════
-   ENDINGS DATA
-═══════════════════════════════════════════════ */
-const ENDINGS = {
+/* ═══════════════════════════════════
+   GAME DATA — ENDINGS
+═══════════════════════════════════ */
+var ENDINGS = {
 
 end_protocol:{
   type:'good',
-  badge:'结局一',
+  badge:'结局一 · 共6种',
   title:'消旋协议',
-  en:'THE RACEMIC PROTOCOL',
-  body:`<p>深海镜像生命研究专项在2055年正式成立，预算来自十七个国家的联合出资。</p>
-<p>热液喷口附近，你们发现镜像化能菌群落的多样性比表层高得多——光合作用是一种精密的代谢约束，失去它之后，进化反而加速了。在2,400米以下，镜像生命正在以地球生命从未走过的路径探索代谢空间。</p>
-<p>2062年，陈远的团队在深渊样本中发现了一类镜像金属蛋白，其催化中心的D-氨基酸排列产生了一种正常酶中不存在的几何构型，对特定化学键的断裂效率比已知最优酶高出<span style="color:#00dfc4">340%</span>。</p>
-<p>这是用正常生化手段永远无法进化出的催化活性，因为D-氨基酸在正常生命中根本不存在于蛋白质骨架。镜像生命用自己的方式证明：<span style="color:#00dfc4">手性宇宙的另一半并不是镜中的幻影，而是另一种真实的化学可能性。</span></p>
-<p>表层的激光阵列依然在工作。南大洋不会恢复到2031年之前的状态，但它在一种新的动态平衡中维持着。</p>
-<p>你在2071年去世，遗嘱里要求将骨灰撒入南大洋。追悼会上，有人念了你2053年报告的最后一段话：<span style="color:#a8c4d0;font-style:italic">"我们无法消灭它。但我们可以读懂它。"</span></p>`,
+  sub:'THE RACEMIC PROTOCOL',
+  body:`<p>深海镜像生命研究专项在2055年正式成立，预算来自十六个国家的联合出资。肖薇成为首席科学顾问，花了最后二十年的职业生涯在深海采样和实验室分析之间往返。</p>
+<p>他们发现的东西比任何人预期的都多。</p>
+<p>热液喷口附近的镜像化能菌群落，多样性比表层蓝藻高得多——失去了光合作用这根拐杖，进化压力迫使它们开拓出令人惊叹的代谢路径。到2062年，陈远的团队在深渊样本中鉴定了一类镜像金属蛋白，其催化中心的几何构型因为右旋氨基酸的排列方式，产生了一种正常蛋白质中永远不可能形成的活性位点——对某类化学键的断裂效率比已知最优酶高出数倍。</p>
+<p>这是一种只有在镜像生命的演化历程中才能出现的催化活性。它是有用的。它成为了一类新型工业催化剂的基础，在有机合成领域打开了一个从未被考虑过的可能性空间。</p>
+<p>南大洋的激光阵列继续运转。镜像蓝藻没有消失，但在稳定的管理下，南极磷虾种群在2067年基本恢复到了2044年水平的80%。</p>
+<p>肖薇在2071年去世，遗嘱里要求把骨灰撒入南大洋。追悼会上，有人读了她2053年报告的最后一段：<span style="color:#9bbdcc;font-style:italic">"我们无法消灭它。但我们可以去读懂它。镜像宇宙的另一半不是幻影，而是另一种真实的化学可能。"</span></p>`,
   decisions:true
 },
 
 end_balance:{
   type:'ok',
-  badge:'结局二',
+  badge:'结局二 · 共6种',
   title:'管理均衡',
-  en:'MANAGED EQUILIBRIUM',
-  body:`<p>你活到了八十一岁。</p>
-<p>激光无人机阵列的运营合同已经续签了十七次。南大洋的镜像蓝藻种群维持在一个稳定的低水平，深渊里的镜像化能菌从未被彻底研究清楚，但也没有扩散到可以威胁表层生态的程度。</p>
-<p>磷虾种群永久性地下降了约三分之一，这个缺口最终被鱼粉工厂和南极磷虾基因改造替代品填补。食物链没有断裂，只是被修补了。</p>
-<p>世界慢慢接受了一个新的现实：<span style="color:#5bc8e0">地球现在有两套生化系统，它们在同一片海洋里生活，彼此看不见对方。</span>中学生物教科书增加了新的一章，叫"镜像生物圈"。</p>
-<p>有时候你会想，如果当年做了不同的选择，结果会不会不一样。你不知道答案。</p>
-<p>你只知道，管理均衡不是胜利，但它是真实的。</p>
-<p>在你去世之前，镜像蓝藻覆盖面积第一次出现了持续三年的净缩减。也许再过一百年，也许永远不会消失。都是可能的。</p>`,
+  sub:'MANAGED EQUILIBRIUM',
+  body:`<p>精准防控方案的无人机阵列在2048年完成部署，聚焦南极磷虾的核心繁殖区。</p>
+<p>效果是真实的，也是有限的。重灾区磷虾密度停止了下滑，并在三年内出现了缓慢但持续的回升。边缘区域则继续缓慢扩张，镜像蓝藻的全球面积在2053年稳定在约130万平方公里，此后维持在一个受磷资源限制的自然平衡水平。</p>
+<p>食物链没有断裂，只是被修补了。渔业生产永久性损失了约12%，这个缺口由改良养殖技术和新兴替代蛋白产业逐步填补。企鹅和鲸鱼的种群减少了，但没有灭绝。</p>
+<p>世界在不知不觉间接受了一个新的现实：地球现在有两套生化系统，在同一片海洋里生活，彼此看不见对方。中学生物教科书增加了新的一章，叫"镜像生物圈"。</p>
+<p>肖薇在退休后写了一本书，试图解释这一切是如何发生的。书的最后一句是：<span style="color:#9bbdcc;font-style:italic">"我们选择了够用的解决方案，而不是完美的解决方案。有时候这就是我们能做到的全部。"</span></p>`,
   decisions:true
 },
 
 end_coexist:{
-  type:'bitter',
-  badge:'结局三',
+  type:'bittersweet',
+  badge:'结局三 · 共6种',
   title:'共存契约',
-  en:'COVENANT OF COEXISTENCE',
-  body:`<p>没有人为放弃鼓掌。</p>
-<p>但十年之后，你的报告被引用了超过三千次。标题是：<span style="color:#9b7fcc;font-style:italic">《镜像生命作为地球生物圈不可消除的组成部分：一个新范式的必要性》</span>。</p>
-<p>镜像蓝藻用三十年扩展到全球大约12%的海洋面积，然后趋于稳定——它们和正常蓝藻之间的竞争最终达到了一种受磷资源限制的自然平衡。这不是任何人计划的，是数学的结果。</p>
-<p>深渊里的镜像化能菌成为地质记录的一部分。地质学家们开始讨论：<span style="color:#9b7fcc">2044年是否应该被定义为地球历史上第二次"生命起源事件"</span>——不是真正的起源，但是第一次有两种完全独立手性的生化系统同时活跃在地球上。</p>
-<p>渔业生产永久性损失了约15%，这个缺口从未被完全填补。有些沿海国家的人口为此迁移了。这是你选择带来的代价，你在剩下的生命里没有一天忘记过它。</p>
-<p>你最后一次接受采访时，记者问你后悔吗。</p>
-<p>你说：<span style="color:#a8c4d0;font-style:italic">"我不知道另一条路是什么。我只知道，消灭和共存，从来不是科学问题，而是我们关于地球的想象力问题。"</span></p>`,
+  sub:'COVENANT OF COEXISTENCE',
+  body:`<p>没有人为肖薇的建议鼓掌。在场的大多数人认为这是一种放弃。</p>
+<p>但十年之后，那份报告成为了一个新兴研究领域的奠基文献，被引用了数千次。标题叫：<span style="color:#a07fcc;font-style:italic">《镜像生命作为地球生物圈不可移除的组成部分：接受的生态学与伦理学》</span>。</p>
+<p>镜像蓝藻用三十年扩张到全球大约12%的海洋面积，然后趋于稳定——磷资源的有限性是最终的约束。这是自然演替的结果，不是任何人计划的。</p>
+<p>渔业生产损失了约18%，分布不均匀。某些地区和某些社区付出了远比全球平均更高的代价。这是那个选择真实的代价，肖薇没有一天忘记。</p>
+<p>深渊里的镜像化能菌在2053年被发现，但没有引起大多数人的注意，因为"共存"的框架已经提前建立好了。地质学家们开始讨论是否应该在地质年表上为2044年划出一个边界——第二次生命爆发，或者说，第一次手性多样化。</p>
+<p>肖薇最后一次公开讲话是在她七十岁的时候。她说：<span style="color:#9bbdcc;font-style:italic">"我不知道另一个选择是否更好。我只知道，消灭和共存，从来不是纯粹的科学问题，而是关于我们愿意接受多少无法控制的东西。"</span></p>`,
   decisions:true
 },
 
 end_mirror_age:{
   type:'bad',
-  badge:'结局四',
+  badge:'结局四 · 共6种',
   title:'镜像纪元',
-  en:'THE MIRROR AGE',
-  body:`<p>镜像噬菌体被部署的第七年，陈远的预言成为现实。</p>
-<p>南大洋已经存在了两株完全共同进化的镜像生物：一株镜像蓝藻，一株镜像噬菌体。它们之间的军备竞赛驱动了双方快速的遗传多样化，到2052年，镜像蓝藻谱系已经扩展为<span style="color:#f4a235">超过2,000个可识别的生化变体</span>，镜像噬菌体谱系不相上下。</p>
-<p>这是地球有史以来第一个完全独立于正常生物圈的<span style="color:#f4a235">镜像生态系统</span>。它是自足的，多样的，正在进化的。</p>
-<p>圆偏振光方案在最后被重新提出，但面对已经高度多样化的镜像生物圈，它的效果不再显著。镜像生态系统中已经进化出了多种不依赖藻蓝素的能量代谢路径，光氧化失去了靶向性。</p>
-<p>到2060年，南大洋初级生产力中有<span style="color:#f4a235">38%</span>来自镜像生命，食物链中已有三个营养层级彻底消失。</p>
-<p>2062年，深海热液带发现了镜像化能菌。同年，北冰洋出现了第一个镜像生命定殖点。</p>
-<p>没有人宣告失败，因为没有宣告的对象。只是每年的监测报告里，那条扩散曲线还在上升。</p>
-<p>你的名字在科学史上永久地和两件事绑定在一起：第一株镜像蓝藻，和第一个被部署的镜像噬菌体。</p>
-<p><span style="color:#f4a235;font-style:italic">孩子们在课本上念到你的名字时，他们也在念一个新纪元的开端。</span></p>`,
+  sub:'THE MIRROR AGE',
+  body:`<p>镜像噬菌体在2047年完成全球部署。第一年，压制效果显著，南大洋核心区镜像蓝藻密度下降了61%。报告令人振奋。</p>
+<p>陈远的预测从第三年开始应验。</p>
+<p>外膜蛋白区域的第一个逃逸突变在2050年被测序数据确认。到2052年，南大洋镜像蓝藻种群中有34%携带了至少一个噬菌体抗性突变位点。镜像噬菌体开始针对性地进化出更宽的宿主谱来追赶。</p>
+<p>到2057年，南大洋里存在的已不再是一株镜像蓝藻，而是一个完整的镜像微生物生态系统：超过800个基因组变体的镜像蓝藻谱系，以及至少200个变体的镜像噬菌体谱系，彼此共同进化，形成了人类从未见过的生物多样化模式——速度极快，结构复杂，完全在镜像手性的封闭体系内运行。</p>
+<p>南大洋食物链在2060年进入了不可逆的重组阶段。磷虾崩溃，企鹅种群在南极半岛下降了73%，蓝鲸在核心区基本消失。</p>
+<p>圆偏振激光方案被重新提出，但面对已经高度多样化的镜像生物圈，单一色素的靶向性不再成立。镜像生态系统已经进化出多种不依赖藻蓝素的能量代谢路径。</p>
+<p>肖薇的名字在科学史上永久地和两件事绑定在一起：第一株镜像蓝藻，和第一个被部署的镜像噬菌体。孩子们在课本上念到她名字的时候，同时也在念一个新纪元的开端。</p>`,
+  decisions:true
+},
+
+end_abyss:{
+  type:'dark',
+  badge:'结局五 · 共6种',
+  title:'深渊时代',
+  sub:'THE ABYSS AGE',
+  body:`<p>报告被提交，工作组召开了一次特别会议，然后沉默了。</p>
+<p>没有人知道如何应对深海热液带里的镜像化能菌。激光覆盖不到那里，温度和压力使任何生物控制手段都失去意义，化学干预会破坏原本脆弱的深海生态系统。工作组最终选择了一个词来描述这种状态：<span style="color:#c06060">监测</span>。继续监测，继续记录，继续建模，不知道该怎么办。</p>
+<p>表层的激光阵列继续运转，南大洋核心区维持着脆弱的平衡，但所有人都知道这只是局部的、临时的。深渊里的镜像生命继续以自己的节律扩张，沿着全球洋脊系统缓慢推进，在没有任何人关注的地方，改变着深海的化学环境。</p>
+<p>2060年，第一批深海采矿作业报告了设备异常：某些金属构件表面出现了D-氨基酸构成的生物膜，腐蚀模式与已知任何微生物腐蚀均不相同。这是镜像化能菌最早出现在人类活动领域的记录。</p>
+<p>没有人宣告失败，因为没有明确的时间节点，没有戏剧性的转折，只有一条缓慢攀升的扩散曲线，和一条缓慢下降的"我们还有多少未受影响的深海"曲线。两条线在某年某月交叉，没有人注意到那个具体的日期。</p>
+<p>肖薇在晚年写道：<span style="color:#9bbdcc;font-style:italic">"我们在水面上守住了一些东西。但水面下面，地球正在变成另外一个样子。我不知道那个样子是好是坏，也许这个问题本身就问错了。"</span></p>`,
+  decisions:true
+},
+
+end_treaty:{
+  type:'alt',
+  badge:'结局六 · 共6种',
+  title:'镜像公约',
+  sub:'THE MIRROR CONVENTION',
+  body:`<p>条约在24比7的结果下获批。国际镜像生物应对机制（IMRM）在2046年9月正式运作，总部设于日内瓦。</p>
+<p>它不是解决方案，而是一个框架。但这个框架让后续的一切成为可能：各国南大洋监控数据实时共享，激光无人机技术被统一标准化，Chiraxis的研发基金为圆偏振激光方案的部署提供了关键支持，独立核查机制确保了数据的可信度。</p>
+<p>2048年，在IMRM协调下，来自十二个国家的1,800架激光无人机完成了南大洋核心区的协同部署。覆盖面积和响应效率远超任何单一国家能够实现的规模。</p>
+<p>镜像蓝藻的净扩张在2050年首次出现了统计学显著的减缓。不是停止，不是逆转，而是变慢了。这被工作组认为是第一个真正意义上的成功信号。</p>
+<p>2053年深渊中的镜像化能菌发现，向整个体系证明了IMRM的必要性：没有协调机制，深海研究的资源投入是不可能的。专项研究组在发现后八个月内就完成了组建。</p>
+<p>肖薇在IMRM成立十周年的纪念演讲上说：<span style="color:#9bbdcc;font-style:italic">"这件事告诉我们，科学可以犯下只有政治才能修复的错误。我们不应该为这个结论感到骄傲，但我们应该为我们最终做到了而感到，至少是，释然。"</span></p>`,
   decisions:true
 }
 
-};
+}; // end ENDINGS
 
-/* ═══════════════════════════════════════════════
-   GAME STATE & LOGIC
-═══════════════════════════════════════════════ */
-let currentNode = 'intro';
-let history = []; // {chapter, choice}
-let sciOpen = false;
-const TOTAL_STEPS = 6;
-let stepCount = 0;
+/* ═══════════════════════════════════
+   ENGINE
+═══════════════════════════════════ */
+var gameHistory = [];
+var sciOpen = false;
 
-const stepMap = {
-  intro:0, ch1_signal:1,
-  ch2a_public:2, ch2b_verify:2,
-  ch3_phage_fast:3, ch3_negotiate:3, ch3_phage_lab:3, ch3_yuanwen:3,
-  ch4_cd:4, ch5_abyss:5
+var STEP_MAP = {
+  intro:0, mars_bg:0, mars_approval:0,
+  ch1_signal:1, ch1_ecology:1, ch1_decision:1,
+  ch2_report:2, ch2_verify:2, ch2_crisis:2,
+  ch3_phage:3, ch3_chen:3, ch3_cd:3, ch3_cd_lab:3, ch3_cd_test:3,
+  ch3_treaty:3, ch3_treaty_vote:3,
+  ch5_deep:4
 };
+var TOTAL_STEPS = 5;
 
 function startGame(){
-  document.getElementById('start-screen').style.display='none';
-  const gs = document.getElementById('game-screen');
-  gs.style.display='flex';
+  document.getElementById('start-screen').style.display = 'none';
+  var gs = document.getElementById('game-screen');
+  gs.style.display = 'flex';
   renderNode('intro');
 }
 
 function renderNode(nodeId){
-  const node = NODES[nodeId];
-  if(!node) return;
-  currentNode = nodeId;
-  stepCount = stepMap[nodeId] || 0;
+  var nd = NODES[nodeId];
+  if(!nd){ console.error('Missing node: '+nodeId); return; }
 
-  document.getElementById('chapter-bar').textContent = node.chapter;
+  // Update spread bar
+  updateSpreadBar(nd.spread);
 
-  // Progress dots
-  const dotsEl = document.getElementById('progress-dots');
-  dotsEl.innerHTML = '';
-  for(let i=0;i<TOTAL_STEPS;i++){
-    const d = document.createElement('div');
-    d.className = 'dot' + (i < stepCount ? ' done' : '') + (i === stepCount ? ' active' : '');
-    dotsEl.appendChild(d);
+  // Chapter label
+  document.getElementById('chap-label').textContent = nd.chapter;
+
+  // Step dots
+  var stepVal = (STEP_MAP[nodeId] !== undefined) ? STEP_MAP[nodeId] : 0;
+  var row = document.getElementById('step-row');
+  row.innerHTML = '';
+  for(var i=0;i<TOTAL_STEPS;i++){
+    var d = document.createElement('div');
+    d.className = 'step-dot' + (i < stepVal ? ' done' : '') + (i === stepVal ? ' now' : '');
+    row.appendChild(d);
   }
 
-  // Scene + body
-  document.getElementById('scene-tag').textContent = node.scene;
-  document.getElementById('story-body').innerHTML = node.text;
+  // Animate card out then in
+  var card = document.getElementById('story-card');
+  card.classList.add('out');
+  var _nodeId = nodeId;
+  setTimeout(function(){
+    document.getElementById('scene-label').textContent = nd.scene;
+    document.getElementById('story-prose').innerHTML = nd.text;
 
-  // Science
-  document.getElementById('sci-body').textContent = node.sci || '';
-  const sciToggle = document.getElementById('sci-toggle');
-  sciToggle.classList.remove('open');
-  document.getElementById('sci-body').classList.remove('open');
-  sciOpen = false;
+    // Science note
+    var sciNote = document.getElementById('sci-note');
+    var sciBtn = document.getElementById('sci-btn');
+    sciNote.textContent = nd.sci || '';
+    sciNote.classList.remove('open');
+    sciBtn.classList.remove('open');
+    sciOpen = false;
 
-  // Choices
-  const choicesEl = document.getElementById('choices');
-  choicesEl.innerHTML = '';
-  node.choices.forEach(c => {
-    const btn = document.createElement('button');
-    btn.className = 'choice' + (c.risk ? ' risk' : '');
-    btn.innerHTML = `<span class="c-label">${c.label || '选择'}</span>${c.text}`;
-    btn.onclick = () => choose(c.next, c.label, node.chapter);
-    choicesEl.appendChild(btn);
-  });
+    // Choices
+    var choicesEl = document.getElementById('choices');
+    choicesEl.innerHTML = '';
+    if(nd.choices){
+      nd.choices.forEach(function(c){
+        var btn = document.createElement('button');
+        btn.className = 'choice' + (c.risk ? ' risky' : '');
+        btn.innerHTML = '<span class="c-tag">'+(c.label||'选择')+'</span>'+c.text;
+        btn.onclick = (function(choice, chap){
+          return function(){
+            gameHistory.push({chapter: chap, choice: choice.label || choice.text.substring(0,20)});
+            transitionTo(choice.next);
+          };
+        })(c, nd.chapter);
+        choicesEl.appendChild(btn);
+      });
+    }
 
-  // Fade in
-  const card = document.getElementById('story-card');
-  card.classList.remove('fade');
-  card.classList.add('fadein');
-  setTimeout(()=>card.classList.remove('fadein'), 500);
+    card.classList.remove('out');
+    card.classList.add('fadein');
+    setTimeout(function(){ card.classList.remove('fadein'); }, 500);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }, 340);
 }
 
-function choose(next, choiceLabel, chapter){
-  if(NODES[next]){
-    history.push({chapter, choice: choiceLabel || '继续'});
-    const card = document.getElementById('story-card');
-    card.classList.add('fade');
-    setTimeout(()=>{
-      card.classList.remove('fade');
-      renderNode(next);
-      window.scrollTo({top:0,behavior:'smooth'});
-    }, 380);
-  } else if(ENDINGS[next]){
-    history.push({chapter, choice: choiceLabel || '继续'});
-    const card = document.getElementById('story-card');
-    card.classList.add('fade');
-    setTimeout(()=>{
-      showEnding(next);
-      window.scrollTo({top:0,behavior:'smooth'});
-    }, 380);
+function transitionTo(nextId){
+  if(NODES[nextId]){
+    renderNode(nextId);
+  } else if(ENDINGS[nextId]){
+    var card = document.getElementById('story-card');
+    card.classList.add('out');
+    setTimeout(function(){ showEnding(nextId); }, 340);
+  } else {
+    console.error('Unknown target: '+nextId);
   }
 }
 
 function showEnding(endId){
-  const e = ENDINGS[endId];
-  document.getElementById('game-screen').style.display='none';
-  const es = document.getElementById('ending-screen');
-  es.style.display='flex';
+  var e = ENDINGS[endId];
+  if(!e){ console.error('Missing ending: '+endId); return; }
 
-  const card = document.getElementById('end-card');
-  card.className = 'end-card end-'+e.type;
+  // Hide spread bar
+  updateSpreadBar({show:false});
 
-  document.getElementById('end-badge').textContent = e.badge + ' · 共' + Object.keys(ENDINGS).length + '种结局';
+  document.getElementById('game-screen').style.display = 'none';
+  var es = document.getElementById('ending-screen');
+  es.style.display = 'flex';
+
+  var ec = document.getElementById('end-card');
+  ec.className = 'end-card et-' + e.type;
+
+  document.getElementById('end-eyebrow').textContent = e.badge;
   document.getElementById('end-title').textContent = e.title;
-  document.getElementById('end-en').textContent = e.en;
+  document.getElementById('end-sub').textContent = e.sub;
   document.getElementById('end-body').innerHTML = e.body;
 
   // Decision log
-  const decList = document.getElementById('dec-list');
-  decList.innerHTML = '';
-  history.forEach(h => {
-    const item = document.createElement('div');
-    item.className = 'dec-item';
-    item.innerHTML = `<span class="dec-ch">${h.chapter.substring(0,6)}</span><span>${h.choice}</span>`;
-    decList.appendChild(item);
-  });
+  var decRows = document.getElementById('dec-rows');
+  decRows.innerHTML = '';
+  if(gameHistory.length === 0){
+    decRows.innerHTML = '<div class="dec-row"><span>（无记录）</span></div>';
+  } else {
+    gameHistory.forEach(function(h){
+      var row = document.createElement('div');
+      row.className = 'dec-row';
+      row.innerHTML = '<span class="dec-ch">'+h.chapter.substring(0,6)+'</span><span>'+h.choice+'</span>';
+      decRows.appendChild(row);
+    });
+  }
 
-  card.classList.remove('fade');
-  card.classList.add('fadein');
-  setTimeout(()=>card.classList.remove('fadein'),500);
+  ec.classList.add('out');
+  ec.classList.remove('out');
+  ec.classList.add('fadein');
+  setTimeout(function(){ ec.classList.remove('fadein'); }, 500);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateSpreadBar(spread){
+  var bar = document.getElementById('spread-bar');
+  var app = document.getElementById('app');
+
+  if(!spread || !spread.show){
+    bar.style.display = 'none';
+    app.classList.remove('has-bar');
+    return;
+  }
+
+  bar.style.display = 'flex';
+  app.classList.add('has-bar');
+
+  var MAX_AREA = 5000000;
+  var pct = Math.min(spread.area / MAX_AREA * 100, 100);
+
+  document.getElementById('sb-date').textContent = spread.date || '--';
+  document.getElementById('sb-area').textContent = spread.area.toLocaleString('zh-CN') + ' km²';
+  document.getElementById('sb-pct').textContent = (spread.pct || 0).toFixed(3) + '% 南大洋';
+  document.getElementById('sb-fill').style.width = pct + '%';
+
+  var statusMap = {
+    'contained': '可控',
+    'expanding': '扩散中',
+    'critical': '警戒',
+    'crisis': '危机'
+  };
+
+  var st = spread.status || 'contained';
+  document.getElementById('sb-status').textContent = statusMap[st] || st;
+  bar.className = '';  // reset
+  bar.id = 'spread-bar';  // keep id
+  bar.classList.add('s-' + st);
 }
 
 function toggleSci(){
   sciOpen = !sciOpen;
-  const toggle = document.getElementById('sci-toggle');
-  const body = document.getElementById('sci-body');
-  toggle.classList.toggle('open', sciOpen);
-  body.classList.toggle('open', sciOpen);
+  document.getElementById('sci-btn').classList.toggle('open', sciOpen);
+  document.getElementById('sci-note').classList.toggle('open', sciOpen);
 }
 
 function restartGame(){
-  history = [];
-  currentNode = 'intro';
-  stepCount = 0;
-  document.getElementById('ending-screen').style.display='none';
-  const gs = document.getElementById('game-screen');
-  gs.style.display='flex';
+  gameHistory = [];
+  sciOpen = false;
+  document.getElementById('ending-screen').style.display = 'none';
+  var gs = document.getElementById('game-screen');
+  gs.style.display = 'flex';
+  updateSpreadBar({show:false});
   renderNode('intro');
-  window.scrollTo({top:0,behavior:'smooth'});
 }
 </script>
 </body>
